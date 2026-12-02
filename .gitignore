@@ -1,0 +1,35 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Monorepo & Build Artifacts
+.nx/
+.tmp/
+tmp/
+**/node_modules/
+**/dist/
+**/build/
+**/out-tsc/
+*.tsbuildinfo
+
+# AI Assistants & IDE
+.claude/
+.cursor/
+.vscode/
+.idea/
+
+# Kubernetes / Tilt / Helm / Docker local
+.kube
+tilt_modules/
+*.local.yaml
+*.local.json
+**/charts/
+
+# Logs & OS
+/logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db

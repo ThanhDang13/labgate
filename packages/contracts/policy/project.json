@@ -1,0 +1,30 @@
+{
+  "name": "@labgate/contracts-policy",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/contracts/policy/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/contracts/policy/dist",
+        "main": "packages/contracts/policy/src/index.ts",
+        "tsConfig": "packages/contracts/policy/tsconfig.lib.json",
+        "stripLeadingPaths": true
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/contracts/policy/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/contracts/policy/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "override-config": false,
+  "env-files": [".env.tilt"],
+  "node-image": "node:23-slim",
+  "disable-infrastructure": ["lgtm", "minio", "redis", "vector"]
+}

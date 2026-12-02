@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/primitives",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/primitives/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/primitives/dist",
+        "main": "packages/primitives/src/index.ts",
+        "tsConfig": "packages/primitives/tsconfig.lib.json",
+        "assets": ["packages/primitives/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/primitives/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/primitives/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

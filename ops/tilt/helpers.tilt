@@ -1,0 +1,57 @@
+def add_app(name, node_image, kind='node', port_forwards=[], deps=[], labels=[], objects=[], auto_init=False):
+    target = 'web-runner' if kind == 'web' else 'node-runner'
+
+    docker_build(
+        'labgate/' + name,
+        '.',
+        dockerfile='ops/docker/node/Dockerfile',
+        target=target,
+        build_args={
+            'NODE_IMAGE': node_image,
+            'APP_NAME': name,
+        },
+    )
+
+    k8s_resource(
+        name,
+        port_forwards=port_forwards,
+        objects=objects,
+        trigger_mode=TRIGGER_MODE_MANUAL,
+        auto_init=auto_init,
+        resource_deps=deps,
+        labels=labels,
+    )
+
+
+def pick_env(env, keys, required=False):
+    """Extract specified environment variables. Fail immediately if required=True and any key is missing or empty."""
+    result = {}
+    missing = []
+    for k in keys:
+        val = env.get(k, '').strip()
+        if val:
+            result[k] = val
+        else:
+            missing.append(k)
+
+    if required and missing:
+        fail('Missing or empty required environment variables: ' + ', '.join(missing))
+
+    return result
+
+def load_env_files(files):
+    """Load and merge .env files in priority order (later files override earlier ones)."""
+    env = {}
+    for f in files:
+        if os.path.exists(f):
+            content = str(read_file(f))
+            for line in content.splitlines():
+                line = line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                k, v = line.split('=', 1)
+                k, v = k.strip(), v.strip()
+                if len(v) >= 2 and ((v == '"' and v[-1] == '"') or (v == "'" and v[-1] == "'")):
+                    v = v[1:-1]
+                env[k] = v
+    return env

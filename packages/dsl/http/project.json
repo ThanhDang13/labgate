@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/dsl-http",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dsl/http/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/dsl/http/dist",
+        "main": "packages/dsl/http/src/index.ts",
+        "tsConfig": "packages/dsl/http/tsconfig.lib.json",
+        "assets": ["packages/dsl/http/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/dsl/http/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/dsl/http/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

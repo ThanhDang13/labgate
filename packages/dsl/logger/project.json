@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/dsl-logger",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dsl/logger/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/dsl/logger/dist",
+        "main": "packages/dsl/logger/src/index.ts",
+        "tsConfig": "packages/dsl/logger/tsconfig.lib.json",
+        "assets": ["packages/dsl/logger/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/dsl/logger/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/dsl/logger/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

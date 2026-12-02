@@ -1,0 +1,62 @@
+{
+  "compilerOptions": {
+    "declarationMap": true,
+    // "composite": true,
+    "emitDeclarationOnly": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "declaration": true,
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2022"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": false, //set to true on prod
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "customConditions": ["@yasa/source"],
+    "paths": {
+      "@yasa/primitives": ["./packages/primitives/src/index.ts"],
+      "@yasa/ddd": ["./packages/ddd/src/index.ts"],
+
+      "@labgate/contracts-http": ["./packages/contracts/http/src/index.ts"],
+      "@labgate/contracts-policy": ["./packages/contracts/policy/src/index.ts"],
+      "@labgate/contracts-http/*": ["./packages/contracts/http/src/*"],
+
+      "@yasa/dsl-config": ["./packages/dsl/config/src/index.ts"],
+      "@yasa/dsl-http": ["./packages/dsl/http/src/index.ts"],
+      "@yasa/dsl-drizzle": ["./packages/dsl/drizzle/src/index.ts"],
+      "@yasa/dsl-error": ["./packages/dsl/error/src/index.ts"],
+      "@yasa/dsl-logger": ["./packages/dsl/logger/src/index.ts"],
+      "@yasa/dsl-policy": ["./packages/dsl/policy/src/index.ts"],
+      "@yasa/dsl-trace": ["./packages/dsl/trace/src/index.ts"],
+
+      "@yasa/nest-config": ["./packages/nest/config/src/index.ts"],
+      "@yasa/nest-http": ["./packages/nest/http/src/index.ts"],
+      "@yasa/nest-drizzle": ["./packages/nest/drizzle/src/index.ts"],
+      "@yasa/nest-error": ["./packages/nest/error/src/index.ts"],
+      "@yasa/nest-jwt": ["./packages/nest/jwt/src/index.ts"],
+      "@yasa/nest-logger": ["./packages/nest/logger/src/index.ts"],
+      "@yasa/nest-policy": ["./packages/nest/policy/src/index.ts"],
+
+      "@yasa/react-ui/*": ["./packages/react/ui/src/*"],
+
+      "@labgate/runtime-drizzle": ["./packages/runtime/drizzle/src/index.ts"],
+      "@labgate/runtime-drizzle/schemas": ["./packages/runtime/drizzle/src/schemas/index.ts"],
+      "@labgate/runtime-error": ["./packages/runtime/error/src/index.ts"],
+      "@labgate/runtime-http": ["./packages/runtime/http/src/index.ts"],
+      "@labgate/runtime-logger": ["./packages/runtime/logger/src/index.ts"],
+      "@labgate/runtime-trace": ["./packages/runtime/trace/src/index.ts"],
+      "@labgate/shared": ["./packages/shared/src/index.ts"],
+
+      "@labgate/api/*": ["./apps/api/src/*"],
+
+      "@labgate/web/*": ["./apps/web/src/*"]
+    }
+  }
+}

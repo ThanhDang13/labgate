@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/nest-logger",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/nest/logger/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/nest/logger/dist",
+        "main": "packages/nest/logger/src/index.ts",
+        "tsConfig": "packages/nest/logger/tsconfig.lib.json",
+        "assets": ["packages/nest/logger/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/nest/logger/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/nest/logger/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

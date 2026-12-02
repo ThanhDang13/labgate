@@ -1,0 +1,32 @@
+{
+  "name": "@labgate/runtime-http",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/runtime/http/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/runtime/http/dist",
+        "main": "packages/runtime/http/src/index.ts",
+        "tsConfig": "packages/runtime/http/tsconfig.lib.json",
+        "assets": [],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/runtime/http/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/runtime/http/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

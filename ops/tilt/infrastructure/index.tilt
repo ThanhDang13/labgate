@@ -1,0 +1,14 @@
+load('./common.tilt', 'setup_common')
+load('./postgres.tilt', 'setup_postgres')
+load('./redis.tilt', 'setup_redis')
+load('./minio.tilt', 'setup_minio')
+load('./lgtm.tilt', 'setup_lgtm')
+load('./vector.tilt', 'setup_vector')
+
+def setup_infra():
+    setup_common()
+    setup_postgres()
+    setup_redis()
+    setup_minio()
+    setup_lgtm()
+    setup_vector()

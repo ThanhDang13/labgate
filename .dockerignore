@@ -1,0 +1,8 @@
+.direnv
+*.log
+**/node_modules
+**/.nx
+**/dist
+.git
+.kube
+.env*

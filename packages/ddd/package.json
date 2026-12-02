@@ -1,0 +1,24 @@
+{
+  "name": "@yasa/ddd",
+  "version": "0.0.1",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@yasa/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@yasa/dsl-error": "workspace:*",
+    "@yasa/primitives": "workspace:*",
+    "tslib": "catalog:"
+  }
+}

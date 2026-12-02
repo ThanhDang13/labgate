@@ -1,0 +1,36 @@
+load('ext://secret', 'secret_from_dict')
+load('ext://configmap', 'configmap_from_dict')
+load('../config.tilt', 'get_config')
+load('../helpers.tilt', 'pick_env')
+
+def setup_postgres():
+    cfg = get_config()
+    env = cfg['env']
+    auto_init = 'postgres' not in cfg['disable_infrastructure']
+
+    k8s_yaml(
+        secret_from_dict(
+            'postgres',
+            namespace='labgate',
+            inputs=pick_env(env, ['POSTGRES_USER', 'POSTGRES_PASSWORD'], required=auto_init),
+        ),
+        allow_duplicates=True)
+
+
+    if cfg['override_config'] and 'POSTGRES_DB' in env:
+        k8s_yaml(configmap_from_dict('postgres', namespace='labgate', inputs={
+            'POSTGRES_DB': env['POSTGRES_DB'],
+        }), allow_duplicates=True)
+
+    docker_build('labgate/postgres', 'ops/docker/postgres')
+
+    k8s_resource(
+        'postgres',
+        auto_init=auto_init,
+        port_forwards=5432,
+        objects=[
+            'postgres:configmap',
+            'postgres:secret',
+            'postgres:networkpolicy'
+        ],
+        labels=['data'])

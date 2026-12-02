@@ -1,0 +1,6 @@
+def setup_common():
+    k8s_resource(
+        objects=['labgate:namespace', 'labgate:configmap'],
+        new_name='common',
+        labels=['common'],
+    )

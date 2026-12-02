@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/dsl-drizzle",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dsl/drizzle/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/dsl/drizzle/dist",
+        "main": "packages/dsl/drizzle/src/index.ts",
+        "tsConfig": "packages/dsl/drizzle/tsconfig.lib.json",
+        "assets": ["packages/dsl/drizzle/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/dsl/drizzle/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/dsl/drizzle/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@labgate/contracts-http",
+  "version": "0.0.1",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@yasa/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./identity": {
+      "@yasa/source": "./src/identity/index.ts",
+      "types": "./dist/identity/index.d.ts",
+      "import": "./dist/identity/index.js",
+      "default": "./dist/identity/index.js"
+    },
+    "./access-control": {
+      "@yasa/source": "./src/access-control/index.ts",
+      "types": "./dist/access-control/index.d.ts",
+      "import": "./dist/access-control/index.js",
+      "default": "./dist/access-control/index.js"
+    },
+    "./election": {
+      "@yasa/source": "./src/election/index.ts",
+      "types": "./dist/election/index.d.ts",
+      "import": "./dist/election/index.js",
+      "default": "./dist/election/index.js"
+    },
+    "./ballot": {
+      "@yasa/source": "./src/ballot/index.ts",
+      "types": "./dist/ballot/index.d.ts",
+      "import": "./dist/ballot/index.js",
+      "default": "./dist/ballot/index.js"
+    }
+  },
+  "dependencies": {
+    "@yasa/dsl-http": "workspace:*",
+    "@labgate/shared": "workspace:*",
+    "tslib": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
+  }
+}

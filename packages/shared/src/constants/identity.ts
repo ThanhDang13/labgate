@@ -1,0 +1,5 @@
+export const ROLES = {
+  STUDENT: "STUDENT",
+  INSTRUCTOR: "INSTRUCTOR",
+  SUPER_ADMIN: "SUPER_ADMIN"
+} as const;

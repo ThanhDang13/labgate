@@ -1,0 +1,46 @@
+role: Agent
+
+service:
+  enabled: false
+
+customConfig:
+  data_dir: "/vector-data-dir"
+
+  sources:
+    api_logs:
+      type: kubernetes_logs
+      extra_label_selector: "app=api"
+
+  transforms:
+    parse_api_logs:
+      type: remap
+      inputs:
+        - api_logs
+      source: |
+        parsed, err = parse_json(.message)
+        if err == null {
+          .loki_labels.level = string(parsed.level) ?? "unknown"
+          .loki_labels.env = string(parsed.env) ?? "unknown"
+        } else {
+          .loki_labels.level = "unknown"
+          .loki_labels.env = "unknown"
+        }
+
+        .loki_labels.namespace = .kubernetes.pod_namespace
+        .loki_labels.pod = .kubernetes.pod_name
+        .loki_labels.service = "api"
+
+  sinks:
+    lgtm_loki:
+      type: loki
+      inputs:
+        - parse_api_logs
+      endpoint: "http://lgtm:3100"
+      encoding:
+        codec: text
+      labels:
+        namespace: '{{ "{{" }} loki_labels.namespace {{ "}}" }}'
+        pod: '{{ "{{" }} loki_labels.pod {{ "}}" }}'
+        service: '{{ "{{" }} loki_labels.service {{ "}}" }}'
+        level: '{{ "{{" }} loki_labels.level {{ "}}" }}'
+        env: '{{ "{{" }} loki_labels.env {{ "}}" }}'

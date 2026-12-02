@@ -1,0 +1,52 @@
+{
+  "name": "@labgate/runtime-drizzle",
+  "version": "0.0.1",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@yasa/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./schemas": {
+      "@yasa/source": "./src/schemas/index.ts",
+      "types": "./dist/schemas/index.d.ts",
+      "import": "./dist/schemas/index.js",
+      "default": "./dist/schemas/index.js"
+    },
+    "./migrations": {
+      "@yasa/source": "./src/migrations",
+      "default": "./dist/migrations"
+    },
+    "./migrations/index.js": {
+      "@yasa/source": "./src/migrations/index.js",
+      "default": "./dist/migrations/index.js"
+    }
+  },
+  "dependencies": {
+    "@yasa/dsl-drizzle": "workspace:*",
+    "@yasa/dsl-error": "workspace:*",
+    "@labgate/shared": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "mysql2": "^3.24.6",
+    "pg": "catalog:",
+    "postgres": "catalog:",
+    "tslib": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:"
+  },
+  "peerDependencies": {
+    "drizzle-kit": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  }
+}

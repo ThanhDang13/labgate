@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/nest-jwt",
+  "version": "0.0.1",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@yasa/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@yasa/dsl-config": "workspace:*",
+    "@yasa/dsl-error": "workspace:*",
+    "@yasa/nest-config": "workspace:*",
+    "fast-jwt": "^6.3.7",
+    "tslib": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "zod": "catalog:"
+  }
+}

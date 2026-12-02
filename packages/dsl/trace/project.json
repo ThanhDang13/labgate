@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/dsl-trace",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dsl/trace/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/dsl/trace/dist",
+        "main": "packages/dsl/trace/src/index.ts",
+        "tsConfig": "packages/dsl/trace/tsconfig.lib.json",
+        "assets": ["packages/dsl/trace/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/dsl/trace/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/dsl/trace/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

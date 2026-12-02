@@ -1,0 +1,20 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: labgate
+servers: 1
+agents: 2
+
+network: labgate-net
+
+ports:
+  - port: 127.0.0.1:80:80
+    nodeFilters: [loadbalancer]
+  - port: 127.0.0.1:443:443
+    nodeFilters: [loadbalancer]
+
+registries:
+  create:
+    name: labgate-registry
+    host: "0.0.0.0"
+    hostPort: "5000"

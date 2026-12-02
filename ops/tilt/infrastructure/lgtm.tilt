@@ -1,0 +1,13 @@
+load("../config.tilt", "get_config")
+
+
+def setup_lgtm():
+    cfg = get_config()
+    auto_init = "lgtm" not in cfg["disable_infrastructure"]
+
+    k8s_resource(
+        "lgtm",
+        auto_init=auto_init,
+        labels=["observability"],
+        objects=["grafana:ingress"],
+    )

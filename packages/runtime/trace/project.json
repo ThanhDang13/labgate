@@ -1,0 +1,32 @@
+{
+  "name": "@labgate/runtime-trace",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/runtime/trace/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/runtime/trace/dist",
+        "main": "packages/runtime/trace/src/index.ts",
+        "tsConfig": "packages/runtime/trace/tsconfig.lib.json",
+        "assets": [],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/runtime/trace/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/runtime/trace/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

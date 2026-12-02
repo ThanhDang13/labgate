@@ -1,0 +1,22 @@
+load('./helpers.tilt', 'load_env_files')
+
+config.define_bool('override-config', args=False, usage='Override base ConfigMaps with local .env values')
+config.define_string_list('env-files', args=False, usage='List of .env files to load in priority order')
+config.define_string('node-image', args=False, usage='Base Docker image for Node.js services')
+config.define_string_list('disable-infrastructure', args=False, usage='List of infra services to skip auto-init')
+
+def get_config():
+    local_cfg = read_json('ops/tilt/tilt.local.json', default={})
+    cfg = config.parse()
+
+    override_config = cfg.get('override-config', local_cfg.get('override-config', False))
+    env_files = cfg.get('env-files', local_cfg.get('env-files', ['.env', '.env.local']))
+    node_image = cfg.get('node-image', local_cfg.get('node-image', 'node:23-slim'))
+    disable_infra = cfg.get('disable-infrastructure', local_cfg.get('disable-infrastructure', ['lgtm']))
+
+    return {
+        'override_config': override_config,
+        'node_image': node_image,
+        'disable_infrastructure': disable_infra,
+        'env': load_env_files(env_files),
+    }

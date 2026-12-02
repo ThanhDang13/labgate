@@ -1,0 +1,28 @@
+load('ext://secret', 'secret_from_dict')
+load('../config.tilt', 'get_config')
+load('../helpers.tilt', 'pick_env')
+
+def setup_minio():
+    cfg = get_config()
+    env = cfg['env']
+    auto_init = 'minio' not in cfg['disable_infrastructure']
+
+    k8s_yaml(
+        secret_from_dict(
+            'minio',
+            namespace='labgate',
+            inputs=pick_env(env, ['MINIO_ROOT_USER', 'MINIO_ROOT_PASSWORD'], required=auto_init),
+        ),
+        allow_duplicates=True,
+    )
+
+    k8s_resource(
+        'minio',
+        auto_init=auto_init,
+        port_forwards=[],
+        objects=[
+            'minio:secret',
+            'minio:ingress',
+        ],
+        labels=['data'],
+    )

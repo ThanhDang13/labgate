@@ -1,0 +1,18 @@
+load('../config.tilt', 'get_config')
+
+def setup_vector():
+    cfg = get_config()
+    auto_init = 'vector' not in cfg['disable_infrastructure']
+
+    k8s_resource(
+        'vector',
+        auto_init=auto_init,
+        resource_deps=['lgtm'],
+        objects=[
+            'vector:configmap',
+            'vector:serviceaccount',
+            'vector:clusterrole',
+            'vector:clusterrolebinding',
+        ],
+        labels=['observability'],
+    )

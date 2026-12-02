@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/nest-trace",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/nest/trace/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/nest/trace/dist",
+        "main": "packages/nest/trace/src/index.ts",
+        "tsConfig": "packages/nest/trace/tsconfig.lib.json",
+        "assets": ["packages/nest/trace/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/nest/trace/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/nest/trace/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

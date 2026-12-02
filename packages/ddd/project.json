@@ -1,0 +1,32 @@
+{
+  "name": "@yasa/ddd",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/ddd/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:swc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/ddd/dist",
+        "main": "packages/ddd/src/index.ts",
+        "tsConfig": "packages/ddd/tsconfig.lib.json",
+        "assets": ["packages/ddd/src/assets"],
+        "stripLeadingPaths": true,
+        "generatePackageJson": false
+      },
+      "configurations": {
+        "development": {
+          "sourceMap": true,
+          "optimization": false,
+          "swcrc": "packages/ddd/.swcrc"
+        },
+        "production": {
+          "sourceMap": false,
+          "optimization": true,
+          "swcrc": "packages/ddd/.prod.swcrc"
+        }
+      }
+    }
+  }
+}

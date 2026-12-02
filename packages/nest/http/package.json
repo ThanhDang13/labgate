@@ -1,0 +1,34 @@
+{
+  "name": "@yasa/nest-http",
+  "version": "0.0.1",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@yasa/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@yasa/dsl-http": "workspace:*",
+    "@yasa/dsl-error": "workspace:*",
+    "nestjs-zod": "catalog:",
+    "zod": "catalog:",
+    "tslib": "catalog:",
+    "reflect-metadata": "catalog:",
+    "fast-json-stringify": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "zod": "catalog:",
+    "@nestjs/core": "catalog:"
+  }
+}

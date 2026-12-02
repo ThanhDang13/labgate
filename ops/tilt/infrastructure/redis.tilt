@@ -1,0 +1,15 @@
+load('../config.tilt', 'get_config')
+
+def setup_redis():
+    cfg = get_config()
+    auto_init = 'redis' not in cfg['disable_infrastructure']
+
+    k8s_resource(
+        'redis',
+        auto_init=auto_init,
+        port_forwards=6379,
+        objects=[
+            'redis:ingress',
+        ],
+        labels=['data'],
+    )
