@@ -47,6 +47,7 @@ export class DrizzleUserRepository implements UserRepository {
       passwordHash: row.password,
       role: row.role,
       isActive: row.isActive,
+      canRegisterDevice: row.canRegisterDevice,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
     });
@@ -67,6 +68,7 @@ export class DrizzleUserRepository implements UserRepository {
       passwordHash: row.password,
       role: row.role,
       isActive: row.isActive,
+      canRegisterDevice: row.canRegisterDevice,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt
     });
@@ -85,6 +87,7 @@ export class DrizzleUserRepository implements UserRepository {
         password: user.password.toString(),
         role: user.role,
         isActive: user.isActive,
+        canRegisterDevice: user.canRegisterDevice,
         createdAt: user.createdAt.toISOString(),
         updatedAt: user.updatedAt.toISOString()
       })
@@ -97,6 +100,7 @@ export class DrizzleUserRepository implements UserRepository {
           password: user.password.toString(),
           role: user.role,
           isActive: user.isActive,
+          canRegisterDevice: user.canRegisterDevice,
           updatedAt: user.updatedAt.toISOString()
         }
       });

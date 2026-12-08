@@ -1,25 +1,29 @@
-import { Query } from "@nestjs/cqrs";
+import { IQuery } from "@nestjs/cqrs";
+import type { PaginationMetadata } from "@labgate/shared";
 
 export type ListAccessLogsQueryPayload = {
   roomId?: string;
   userId?: string;
-  limit?: number;
-  offset?: number;
+  pageIndex: number;
+  pageSize: number;
+  sortBy: "timestamp" | "decision" | "createdAt";
+  order: "asc" | "desc";
 };
 
 export type ListAccessLogsQueryResult = {
-  id: string;
-  deviceId: string;
-  roomId: string;
-  userId: string;
-  timestamp: string;
-  decision: string;
-  reason: string | null;
-  createdAt: string;
-}[];
+  data: Array<{
+    id: string;
+    deviceId: string;
+    roomId: string;
+    userId: string;
+    timestamp: string;
+    decision: string;
+    reason: string | null;
+    createdAt: string;
+  }>;
+  meta: PaginationMetadata;
+};
 
-export class ListAccessLogsQuery extends Query<ListAccessLogsQueryResult> {
-  constructor(public readonly payload: ListAccessLogsQueryPayload) {
-    super();
-  }
+export class ListAccessLogsQuery implements IQuery {
+  constructor(public readonly payload: ListAccessLogsQueryPayload) {}
 }

@@ -2,18 +2,21 @@ import { CommandHandler, ICommandHandler, CommandBus } from "@nestjs/cqrs";
 import { Inject } from "@nestjs/common";
 import { Transactional } from "@yasa/nest-drizzle";
 import { ContextStore, type PolicyContext } from "@yasa/nest-policy";
+import { POLICY_DENIED } from "@yasa/dsl-policy";
 import { primaryDatabase } from "@labgate/api/integrations/database/database.config";
 import { ReaderGrantAccessCommand } from "@labgate/api/modules/access-control/application/commands/reader-grant-access.command";
 import { InternalGrantAccessCommand } from "@labgate/api/modules/access-control/application/commands/internal-grant-access.command";
 import {
   READER_REPOSITORY,
   DEVICE_REPOSITORY,
-  ACCESS_SESSION_REPOSITORY
+  ACCESS_SESSION_REPOSITORY,
+  ACCESS_LOG_REPOSITORY
 } from "@labgate/api/modules/access-control/application/ports";
 import type {
   ReaderRepository,
   DeviceRepository,
-  AccessSessionRepository
+  AccessSessionRepository,
+  AccessLogRepository
 } from "@labgate/api/modules/access-control/application/ports";
 import {
   SIGNATURE_VERIFIER,
@@ -23,10 +26,18 @@ import {
   PublicKey,
   DeviceId,
   AccessSessionId,
-  Nonce
+  Nonce,
+  RoomId,
+  UserId
 } from "@labgate/api/modules/access-control/domain/value-objects";
-import { READER_NOT_FOUND, DEVICE_NOT_FOUND, SESSION_EXPIRED } from "@labgate/api/modules/access-control/application/errors";
+import {
+  READER_NOT_FOUND,
+  DEVICE_NOT_FOUND,
+  SESSION_EXPIRED
+} from "@labgate/api/modules/access-control/application/errors";
 import { INVALID_SIGNATURE } from "@labgate/api/modules/access-control/domain/errors";
+import { AccessLog } from "@labgate/api/modules/access-control/domain/entities/access-log";
+import { ACCESS_DECISION } from "@labgate/shared";
 import { Database } from "@yasa/nest-drizzle";
 import { eq } from "drizzle-orm";
 import { type DrizzleDatabase } from "@labgate/api/integrations/database/database.config";
@@ -41,6 +52,8 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
     private readonly deviceRepository: DeviceRepository,
     @Inject(ACCESS_SESSION_REPOSITORY)
     private readonly sessionRepository: AccessSessionRepository,
+    @Inject(ACCESS_LOG_REPOSITORY)
+    private readonly accessLogRepository: AccessLogRepository,
     @Inject(SIGNATURE_VERIFIER)
     private readonly verifier: SignatureVerifier,
     @Database(primaryDatabase)
@@ -80,13 +93,13 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
       throw INVALID_SIGNATURE.create();
     }
 
-    // 2. Verify device signature
+    // 2. Verify device signature (ONLY NONCE)
     const device = await this.deviceRepository.findById(DeviceId.rehydrate(deviceId));
     if (!device || !device.isActive()) {
       throw DEVICE_NOT_FOUND.create();
     }
 
-    const deviceMessage = `${nonce}:${timestamp}:${roomId}:${deviceId}`;
+    const deviceMessage = nonce; // Device signs ONLY nonce
     const isValidDeviceSignature = await device.publicKey.verify(
       deviceMessage,
       deviceSignature,
@@ -128,26 +141,54 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
     }
 
     // 5. Run internal command with user context
-    return this.policyContext
-      .from({
-        kind: "http",
-        raw: {
-          user: {
-            id: userRow.id,
-            roles: [userRow.role]
-          }
-        } as any
-      })
-      .run(() =>
-        this.commandBus.execute(
-          new InternalGrantAccessCommand({
-            userId: userRow.id,
-            deviceId: device.id.toString(),
-            roomId,
-            sessionId,
-            timestamp
-          })
-        )
-      );
+    try {
+      return await this.policyContext
+        .from({
+          kind: "http",
+          raw: {
+            user: {
+              id: userRow.id,
+              roles: [userRow.role]
+            }
+          } as any
+        })
+        .run(() =>
+          this.commandBus.execute(
+            new InternalGrantAccessCommand({
+              userId: userRow.id,
+              deviceId: device.id.toString(),
+              roomId,
+              sessionId,
+              timestamp
+            })
+          )
+        );
+    } catch (error) {
+      // Policy denied - mark session as used and log the denied access attempt
+      if (POLICY_DENIED.is(error)) {
+        // Mark session as used to prevent replay
+        session.markAsUsed();
+        await this.sessionRepository.save(session);
+
+        const deniedLog = AccessLog.create({
+          deviceId: device.id,
+          userId: UserId.rehydrate(userRow.id),
+          roomId: RoomId.rehydrate(roomId),
+          decision: ACCESS_DECISION.DENIED,
+          reason: `Policy denied: ${error.params.policyName} - ${error.params.reason} - Failed rules: ${error.params.failedRules.join(", ")}`
+        });
+
+        await this.accessLogRepository.save(deniedLog);
+
+        // Return denial response instead of throwing
+        return {
+          decision: ACCESS_DECISION.DENIED,
+          reason: deniedLog.reason,
+          accessLogId: deniedLog.id.toString()
+        };
+      }
+
+      throw error;
+    }
   }
 }

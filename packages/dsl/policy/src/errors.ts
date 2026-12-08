@@ -14,11 +14,12 @@ export const POLICY_DENIED = error()
   .category("forbidden")
   .params(
     z.object({
+      policyName: z.string(),
       reason: denyReasonSchema,
       failedRules: z.array(z.string())
     })
   )
-  .message(() => "Policy authorization denied")
+  .message((p) => `Policy authorization denied: ${p.policyName}`)
   .expected()
   .build();
 

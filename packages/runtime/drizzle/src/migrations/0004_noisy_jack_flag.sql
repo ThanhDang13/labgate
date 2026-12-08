@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "can_register_device" boolean DEFAULT true NOT NULL;

@@ -1,7 +1,7 @@
 import { QueryHandler, IQueryHandler } from "@nestjs/cqrs";
 import { Authorize } from "@yasa/nest-policy";
 import { Database } from "@yasa/nest-drizzle";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { primaryDatabase, type DrizzleDatabase } from "@labgate/api/integrations/database/database.config";
 import * as schemas from "@labgate/runtime-drizzle/schemas";
 import { ListAccessLogsQuery } from "@labgate/api/modules/access-control/application/queries/list-access-logs.query";
@@ -13,7 +13,17 @@ export class ListAccessLogsHandler implements IQueryHandler<ListAccessLogsQuery>
 
   @Authorize<ListAccessLogsQuery>(ListAccessLogsPolicy)
   async execute(query: ListAccessLogsQuery) {
-    const { roomId, userId, limit = 100, offset = 0 } = query.payload;
+    const { roomId, userId, pageIndex, pageSize, sortBy, order } = query.payload;
+    const offset = pageIndex * pageSize;
+
+    const sortColumn =
+      sortBy === "timestamp"
+        ? schemas.accessLogs.timestamp
+        : sortBy === "decision"
+          ? schemas.accessLogs.decision
+          : schemas.accessLogs.createdAt;
+
+    const orderFn = order === "asc" ? sql`asc` : sql`desc`;
 
     const conditions = [];
 
@@ -25,22 +35,41 @@ export class ListAccessLogsHandler implements IQueryHandler<ListAccessLogsQuery>
       conditions.push(eq(schemas.accessLogs.userId, userId));
     }
 
-    const logs = await this.db.query.accessLogs.findMany({
-      where: conditions.length > 0 ? and(...conditions) : undefined,
-      orderBy: [desc(schemas.accessLogs.createdAt)],
-      limit,
-      offset
-    });
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    return logs.map((log) => ({
-      id: log.id,
-      deviceId: log.deviceId,
-      roomId: log.roomId,
-      userId: log.userId,
-      timestamp: log.timestamp,
-      decision: log.decision,
-      reason: log.reason,
-      createdAt: log.createdAt
-    }));
+    const logs = await this.db
+      .select({
+        id: schemas.accessLogs.id,
+        deviceId: schemas.accessLogs.deviceId,
+        roomId: schemas.accessLogs.roomId,
+        userId: schemas.accessLogs.userId,
+        timestamp: schemas.accessLogs.timestamp,
+        decision: schemas.accessLogs.decision,
+        reason: schemas.accessLogs.reason,
+        createdAt: schemas.accessLogs.createdAt
+      })
+      .from(schemas.accessLogs)
+      .where(whereClause)
+      .orderBy(sql`${sortColumn} ${orderFn}`)
+      .limit(pageSize)
+      .offset(offset);
+
+    const [countResult] = await this.db
+      .select({ count: sql<number>`count(*)` })
+      .from(schemas.accessLogs)
+      .where(whereClause);
+
+    const totalCount = Number(countResult.count);
+    const totalPages = Math.ceil(totalCount / pageSize);
+
+    return {
+      data: logs,
+      meta: {
+        pageIndex,
+        pageSize,
+        totalCount,
+        totalPages
+      }
+    };
   }
 }

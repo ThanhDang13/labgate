@@ -12,6 +12,7 @@ export const RegisterDeviceResource = resolver("register_device")
     challengeUserId: string;
     challengeStatus: string;
     challengeExpiresAt: Date;
+    canRegisterDevice: boolean;
   }>()
   .payload<RegisterDeviceCommandPayload>();
 
@@ -35,10 +36,22 @@ export class RegisterDeviceResourceResolver extends RegisterDeviceResource.imple
       return null;
     }
 
+    const user = await this.db.query.users.findFirst({
+      where: eq(schemas.users.id, challenge.userId),
+      columns: {
+        canRegisterDevice: true
+      }
+    });
+
+    if (!user) {
+      return null;
+    }
+
     return {
       challengeUserId: challenge.userId,
       challengeStatus: challenge.status,
-      challengeExpiresAt: new Date(challenge.expiresAt)
+      challengeExpiresAt: new Date(challenge.expiresAt),
+      canRegisterDevice: user.canRegisterDevice
     };
   };
 }

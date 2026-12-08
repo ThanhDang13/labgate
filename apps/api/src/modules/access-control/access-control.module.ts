@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { IdentityModule } from "@labgate/api/modules/identity/identity.module";
 import { DeviceController } from "@labgate/api/modules/access-control/presentation/controllers/device.controller";
 import { RoomController } from "@labgate/api/modules/access-control/presentation/controllers/room.controller";
 import { AdminReaderController } from "@labgate/api/modules/access-control/presentation/controllers/admin-reader.controller";
@@ -11,6 +12,7 @@ import { DrizzleAccessLogRepository } from "@labgate/api/modules/access-control/
 import { DrizzleRoomAccessRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-room-access.repository";
 import { DrizzleRoomManagerRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-room-manager.repository";
 import { DrizzleReaderRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-reader.repository";
+import { DrizzleDeviceAuditLogRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-device-audit-log.repository";
 import { EcdsaP256Validator } from "@labgate/api/modules/access-control/infrastructure/adapters/ecdsa-p256-validator";
 import { EcdsaSignatureVerifier } from "@labgate/api/modules/access-control/infrastructure/adapters/ecdsa-signature-verifier";
 import {
@@ -21,11 +23,11 @@ import {
   ACCESS_LOG_REPOSITORY,
   ROOM_ACCESS_REPOSITORY,
   ROOM_MANAGER_REPOSITORY,
-  READER_REPOSITORY
+  READER_REPOSITORY,
+  DEVICE_AUDIT_LOG_REPOSITORY
 } from "@labgate/api/modules/access-control/application/ports";
 import { PUBLIC_KEY_VALIDATOR, SIGNATURE_VERIFIER } from "@labgate/api/modules/access-control/domain/ports";
 import { RegisterDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/register-device-resource.resolver";
-import { GrantAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/grant-access-resource.resolver";
 import { GetRoomResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-room-resource.resolver";
 import { GrantRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/grant-room-access-resource.resolver";
 import { RevokeDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-device-resource.resolver";
@@ -33,6 +35,7 @@ import { ListAccessLogsResourceResolver } from "@labgate/api/modules/access-cont
 import { ListRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-room-access-resource.resolver";
 import { RevokeRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-room-access-resource.resolver";
 import { InternalGrantAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/internal-grant-access-resource.resolver";
+import { ListDeviceAuditLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-device-audit-logs-resource.resolver";
 import * as CommandHandlers from "@labgate/api/modules/access-control/application/commands/handlers";
 import * as QueryHandlers from "@labgate/api/modules/access-control/application/queries/handlers";
 
@@ -40,6 +43,7 @@ const commandHandlers = Object.values(CommandHandlers);
 const queryHandlers = Object.values(QueryHandlers);
 
 @Module({
+  imports: [IdentityModule],
   controllers: [DeviceController, RoomController, AdminReaderController, ReaderController],
   providers: [
     ...commandHandlers,
@@ -52,17 +56,18 @@ const queryHandlers = Object.values(QueryHandlers);
     { provide: ROOM_ACCESS_REPOSITORY, useClass: DrizzleRoomAccessRepository },
     { provide: ROOM_MANAGER_REPOSITORY, useClass: DrizzleRoomManagerRepository },
     { provide: READER_REPOSITORY, useClass: DrizzleReaderRepository },
+    { provide: DEVICE_AUDIT_LOG_REPOSITORY, useClass: DrizzleDeviceAuditLogRepository },
     { provide: PUBLIC_KEY_VALIDATOR, useClass: EcdsaP256Validator },
     { provide: SIGNATURE_VERIFIER, useClass: EcdsaSignatureVerifier },
     RegisterDeviceResourceResolver,
-    GrantAccessResourceResolver,
     GetRoomResourceResolver,
     GrantRoomAccessResourceResolver,
     RevokeDeviceResourceResolver,
     ListAccessLogsResourceResolver,
     ListRoomAccessResourceResolver,
     RevokeRoomAccessResourceResolver,
-    InternalGrantAccessResourceResolver
+    InternalGrantAccessResourceResolver,
+    ListDeviceAuditLogsResourceResolver
   ],
   exports: [DEVICE_CHALLENGE_REPOSITORY, DEVICE_REPOSITORY]
 })

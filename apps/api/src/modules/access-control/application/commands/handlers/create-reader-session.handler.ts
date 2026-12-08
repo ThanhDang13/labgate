@@ -34,7 +34,7 @@ export class CreateReaderSessionHandler implements ICommandHandler<CreateReaderS
 
   @Transactional(primaryDatabase)
   async execute(command: CreateReaderSessionCommand) {
-    const { publicKey, roomId, timestamp, signature } = command.payload;
+    const { publicKey, timestamp, signature } = command.payload;
 
     const reader = await this.readerRepository.findByPublicKey(PublicKey.rehydrate(publicKey));
 
@@ -46,12 +46,16 @@ export class CreateReaderSessionHandler implements ICommandHandler<CreateReaderS
       throw READER_NOT_FOUND.create();
     }
 
-    const message = `${publicKey}:${timestamp}`;
+    // Signature only contains timestamp (no roomId)
+    const message = `${timestamp}`;
     const isValidSignature = await reader.publicKey.verify(message, signature, this.verifier);
 
     if (!isValidSignature) {
       throw INVALID_SIGNATURE.create();
     }
+
+    // Get roomId from reader (admin already assigned it)
+    const roomId = reader.roomId;
 
     const nonce = randomBytes(32).toString("hex");
     const timestampDate = new Date(timestamp);
@@ -59,7 +63,7 @@ export class CreateReaderSessionHandler implements ICommandHandler<CreateReaderS
     const session = AccessSession.create({
       readerId: reader.id,
       deviceId: null,
-      roomId: RoomId.rehydrate(roomId),
+      roomId: roomId,
       nonce: Nonce.rehydrate(nonce),
       timestamp: timestampDate,
       validitySeconds: 30
@@ -70,6 +74,7 @@ export class CreateReaderSessionHandler implements ICommandHandler<CreateReaderS
     return {
       sessionId: session.id.toString(),
       nonce: session.nonce.toString(),
+      roomId: roomId.toString(),  // Return roomId to client
       expiresAt: session.expiresAt.toISOString()
     };
   }

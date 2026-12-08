@@ -1,16 +1,25 @@
 import { Injectable } from "@nestjs/common";
 import { resolver, type ResolveOf } from "@yasa/nest-policy";
 import { Database } from "@yasa/nest-drizzle";
-import { eq, and, lte, gte, or, isNull } from "drizzle-orm";
-import { primaryDatabase, type DrizzleDatabase } from "@labgate/api/integrations/database/database.config";
+import {
+  primaryDatabase,
+  type DrizzleDatabase
+} from "@labgate/api/integrations/database/database.config";
 import * as schemas from "@labgate/runtime-drizzle/schemas";
+import { eq, and } from "drizzle-orm";
 import type { InternalGrantAccessCommandPayload } from "@labgate/api/modules/access-control/application/commands/internal-grant-access.command";
 
-export const InternalGrantAccessResource = resolver("internalgrantaccess")
+export const InternalGrantAccessResource = resolver("internal_grant_access")
   .resource<{
-    requiresExplicitAccess: boolean;
+    deviceUserId: string;
+    deviceStatus: string;
+    roomStatus: string;
+    roomOperatingHoursStart: string | null;
+    roomOperatingHoursEnd: string | null;
     hasExplicitAccess: boolean;
-    withinOperatingHours: boolean;
+    requiresExplicitAccess: boolean;
+    requestTimestamp: string;
+    roomManagerId: string | null;
   }>()
   .payload<InternalGrantAccessCommandPayload>();
 
@@ -20,45 +29,60 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
     super();
   }
 
-  override readonly resolve: ResolveOf<typeof InternalGrantAccessResource> = async ({ payload }) => {
+  override readonly resolve: ResolveOf<typeof InternalGrantAccessResource> = async ({
+    identity,
+    payload
+  }) => {
+    const { deviceId, roomId, userId } = payload;
+
+    // Load device
+    const device = await this.db.query.devices.findFirst({
+      where: eq(schemas.devices.id, deviceId)
+    });
+
+    if (!device) {
+      return null;
+    }
+
+    // Load room
     const room = await this.db.query.rooms.findFirst({
-      where: eq(schemas.rooms.id, payload.roomId),
-      columns: {
-        requiresExplicitAccess: true,
-        operatingHoursStart: true,
-        operatingHoursEnd: true
-      }
+      where: eq(schemas.rooms.id, roomId)
     });
 
     if (!room) {
       return null;
     }
 
-    const hasExplicitAccess = room.requiresExplicitAccess
-      ? !!(await this.db.query.roomAccess.findFirst({
-          where: and(
-            eq(schemas.roomAccess.userId, payload.userId),
-            eq(schemas.roomAccess.roomId, payload.roomId),
-            or(
-              isNull(schemas.roomAccess.expiresAt),
-              gte(schemas.roomAccess.expiresAt, new Date().toISOString())
-            )
-          )
-        }))
-      : false;
+    // Check explicit access if room requires it
+    let hasExplicitAccess = false;
+    if (room.requiresExplicitAccess) {
+      const explicitAccess = await this.db.query.roomAccess.findFirst({
+        where: and(
+          eq(schemas.roomAccess.userId, userId),
+          eq(schemas.roomAccess.roomId, roomId)
+        )
+      });
 
-    const requestTime = new Date(payload.timestamp);
-    const timeStr = requestTime.toTimeString().substring(0, 5);
+      hasExplicitAccess =
+        !!explicitAccess &&
+        (!explicitAccess.expiresAt || new Date(explicitAccess.expiresAt) > new Date());
+    }
 
-    const withinOperatingHours =
-      !room.operatingHoursStart || !room.operatingHoursEnd
-        ? true
-        : timeStr >= room.operatingHoursStart && timeStr <= room.operatingHoursEnd;
+    // Check if there's a room manager for this room
+    const managerRecord = await this.db.query.roomManagers.findFirst({
+      where: eq(schemas.roomManagers.roomId, roomId)
+    });
 
     return {
-      requiresExplicitAccess: room.requiresExplicitAccess,
+      deviceUserId: device.userId,
+      deviceStatus: device.status,
+      roomStatus: room.status,
+      roomOperatingHoursStart: room.operatingHoursStart,
+      roomOperatingHoursEnd: room.operatingHoursEnd,
       hasExplicitAccess,
-      withinOperatingHours
+      requiresExplicitAccess: room.requiresExplicitAccess,
+      requestTimestamp: new Date().toISOString(),
+      roomManagerId: managerRecord?.instructorId ?? null
     };
   };
 }

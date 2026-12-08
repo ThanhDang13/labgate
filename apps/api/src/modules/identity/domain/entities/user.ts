@@ -25,6 +25,9 @@ export class User extends BaseEntity {
   @Accessor({ touchOnSet: true })
   public isActive!: boolean;
 
+  @Accessor({ touchOnSet: true })
+  public canRegisterDevice!: boolean;
+
   private constructor(
     props: {
       id: UserId;
@@ -34,6 +37,7 @@ export class User extends BaseEntity {
       password: Password;
       role: Role;
       isActive: boolean;
+      canRegisterDevice: boolean;
     },
     isNew = true
   ) {
@@ -55,7 +59,8 @@ export class User extends BaseEntity {
       fullname: props.fullname,
       password: props.password,
       role: props.role,
-      isActive: true
+      isActive: true,
+      canRegisterDevice: true
     }).finishInitialization();
   }
 
@@ -67,6 +72,7 @@ export class User extends BaseEntity {
     passwordHash: string;
     role: Role;
     isActive: boolean;
+    canRegisterDevice: boolean;
     createdAt: string;
     updatedAt: string;
   }): User {
@@ -78,7 +84,8 @@ export class User extends BaseEntity {
         fullname: props.fullname,
         password: Password.fromHash(props.passwordHash),
         role: props.role,
-        isActive: props.isActive
+        isActive: props.isActive,
+        canRegisterDevice: props.canRegisterDevice
       },
       false
     );
@@ -101,5 +108,13 @@ export class User extends BaseEntity {
 
   activate() {
     this.isActive = true;
+  }
+
+  blockDeviceRegistration() {
+    this.canRegisterDevice = false;
+  }
+
+  allowDeviceRegistration() {
+    this.canRegisterDevice = true;
   }
 }

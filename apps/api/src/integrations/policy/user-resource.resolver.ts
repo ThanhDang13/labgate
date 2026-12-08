@@ -1,17 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { resolver, type ResolveOf } from "@yasa/nest-policy";
-import type { GetCurrentUserQueryPayload } from "@labgate/api/modules/identity/application/queries/get-current-user.query";
+import type { UserId$ } from "@labgate/shared";
 
 export const UserResourceToken = resolver("user")
   .resource<{
     id: string;
-    email: string;
-    fullname: string;
-    avatar?: string;
-    bio?: string;
-    role: string;
+    roles: string[];
   }>()
-  .payload<GetCurrentUserQueryPayload>();
+  .payload<{ userId: UserId$ }>();
 
 @Injectable()
 export class UserResourceResolver extends UserResourceToken.implement() {
@@ -27,9 +23,7 @@ export class UserResourceResolver extends UserResourceToken.implement() {
 
     return {
       id: userId,
-      email: "",
-      fullname: "",
-      role: "roles" in identity ? identity.roles[0] : ""
+      roles: "roles" in identity ? identity.roles : []
     };
   };
 }

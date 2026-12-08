@@ -293,6 +293,7 @@ export class PolicyRuntimeBuilder {
         const decision = await evaluate(policy, input);
         if (decision.effect === "deny") {
           throw POLICY_DENIED.create({
+            policyName: policy.name,
             reason: decision.reason,
             failedRules: [...decision.failedRules]
           });

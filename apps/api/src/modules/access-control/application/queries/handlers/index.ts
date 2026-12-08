@@ -7,3 +7,4 @@ export * from "@labgate/api/modules/access-control/application/queries/handlers/
 export * from "@labgate/api/modules/access-control/application/queries/handlers/list-room-access.handler";
 export * from "@labgate/api/modules/access-control/application/queries/handlers/get-reader.handler";
 export * from "@labgate/api/modules/access-control/application/queries/handlers/list-readers.handler";
+export * from "@labgate/api/modules/access-control/application/queries/handlers/list-device-audit-logs.handler";

@@ -33,6 +33,12 @@ down: ## Tear down Tilt resources and stop cluster
 	@$(MAKE) stop
 
 start: ## Start existing cluster (runs setup if missing)
+	@for c in $$(k3d cluster list --no-headers | awk '{print $$1}' | grep -v "^$(CLUSTER_NAME)$$"); do \
+		echo "Stopping other cluster: $$c"; \
+		k3d cluster stop "$$c" 2>/dev/null || true; \
+		docker stop "$$c-registry" 2>/dev/null || true; \
+	done
+	
 	@if ! k3d cluster list | grep -q "$(CLUSTER_NAME)"; then \
 		$(MAKE) setup; \
 	else \

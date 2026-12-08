@@ -1,7 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { CommandBus } from "@nestjs/cqrs";
 import { Response } from "@yasa/nest-http";
+import { Throttle, SkipThrottle } from "@nestjs/throttler";
 import {
   loginContract,
   initSuperadminContract,
@@ -30,10 +31,9 @@ import {
   LogoutOutputDto
 } from "@labgate/api/modules/identity/presentation/dto/logout.dto";
 import { GetCurrentUserOutputDto } from "@labgate/api/modules/identity/presentation/dto/get-current-user.dto";
-import { GetCurrentUserQuery } from "@labgate/api/modules/identity/application/queries";
 import { ContractRoute } from "@labgate/api/integrations/security/decorator";
 import { CurrentUser, type JwtPayload } from "@yasa/nest-jwt";
-import { ContextStore, Scope, type PolicyContext } from "@yasa/nest-policy";
+import { ContextStore, type PolicyContext } from "@yasa/nest-policy";
 
 const LoginRoute = ContractRoute(loginContract);
 const InitSuperadminRoute = ContractRoute(initSuperadminContract);
@@ -46,10 +46,10 @@ const LogoutRoute = ContractRoute(logoutContract);
 export class IdentityController {
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly queryBus: QueryBus,
     @ContextStore() private readonly policyContext: PolicyContext
   ) {}
 
+  @Throttle({ short: { limit: 5, ttl: 60000 } })  // 5 login attempts per minute (strict)
   @LoginRoute
   @Response(LoginOutputDto)
   async login(@Body() dto: LoginInputDto) {
@@ -61,6 +61,7 @@ export class IdentityController {
     );
   }
 
+  @Throttle({ medium: { limit: 3, ttl: 60000 } })  // 3 init attempts per minute
   @InitSuperadminRoute
   @Response(InitSuperadminOutputDto)
   async initSuperadmin(@Body() dto: InitSuperadminInputDto) {
@@ -75,6 +76,7 @@ export class IdentityController {
     );
   }
 
+  @Throttle({ medium: { limit: 10, ttl: 60000 } })  // 10 refresh per minute
   @RefreshRoute
   @Response(RefreshOutputDto)
   async refresh(@Body() dto: RefreshInputDto) {
@@ -85,6 +87,7 @@ export class IdentityController {
     );
   }
 
+  @SkipThrottle()  // No throttle for logout
   @LogoutRoute
   @Response(LogoutOutputDto)
   async logout(@Body() dto: LogoutInputDto) {
@@ -95,16 +98,17 @@ export class IdentityController {
     );
   }
 
+  @SkipThrottle()  // No throttle for authenticated endpoints
   @GetCurrentUserRoute
   @Response(GetCurrentUserOutputDto)
   async getCurrentUser(@CurrentUser() user: JwtPayload) {
-    return this.queryBus.execute(new GetCurrentUserQuery({ userId: user.id }));
-    // return this.policyContext
-    //   .from({ kind: "internal", raw: {} })
-    //   .as("Controller")
-    //   .run(() => this.queryBus.execute(new GetCurrentUserQuery({ userId: user.id })));
+    return {
+      id: user.id,
+      roles: user.roles
+    };
   }
 
+  @SkipThrottle()  // No throttle for health check
   @Get("ping")
   ping() {
     return "pong";

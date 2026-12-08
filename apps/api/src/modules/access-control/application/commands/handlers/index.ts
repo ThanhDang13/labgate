@@ -1,6 +1,5 @@
 export * from "@labgate/api/modules/access-control/application/commands/handlers/create-challenge.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/register-device.handler";
-export * from "@labgate/api/modules/access-control/application/commands/handlers/grant-access.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/create-room.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/update-room.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/change-room-status.handler";

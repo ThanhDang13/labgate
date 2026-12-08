@@ -15,5 +15,6 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: roleEnum("role").notNull().default(ROLES.STUDENT).$type<Role>(),
   isActive: boolean("is_active").notNull().default(true),
+  canRegisterDevice: boolean("can_register_device").notNull().default(true),
   ...timestamps
 });

@@ -1,6 +1,5 @@
 export * from "./create-challenge.contract";
 export * from "./register-device.contract";
-export * from "./grant-access.contract";
 export * from "./create-room.contract";
 export * from "./update-room.contract";
 export * from "./change-room-status.contract";
@@ -16,6 +15,7 @@ export * from "./list-room-managers.contract";
 export * from "./list-room-access.contract";
 export * from "./revoke-device.contract";
 export * from "./list-access-logs.contract";
+export * from "./list-device-audit-logs.contract";
 export * from "./create-reader.contract";
 export * from "./update-reader.contract";
 export * from "./revoke-reader.contract";

@@ -6,3 +6,4 @@ export * from "@labgate/api/modules/access-control/domain/value-objects/nonce";
 export * from "@labgate/api/modules/access-control/domain/value-objects/reader-id";
 export * from "@labgate/api/modules/access-control/domain/value-objects/room-id";
 export * from "@labgate/api/modules/access-control/domain/value-objects/access-session-id";
+export * from "@labgate/api/modules/access-control/domain/value-objects/device-audit-log-id";

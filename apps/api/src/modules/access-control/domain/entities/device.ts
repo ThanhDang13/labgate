@@ -47,7 +47,7 @@ export class Device extends BaseEntity {
   @Accessor({ readonly: true })
   public readonly registeredAt!: Date;
 
-  @Accessor({ touchOnSet: true, allowUndefined: true })
+  @Accessor({ touchOnSet: true })
   public revokedAt!: Date | null;
 
   private constructor(

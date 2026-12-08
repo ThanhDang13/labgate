@@ -9,7 +9,7 @@ export const RegisterDevicePolicy = policy("device.register")
   .resource(RegisterDeviceResource)
   .rule(
     and(
-      or(hasRole(ROLES.STUDENT), hasRole(ROLES.INSTRUCTOR)),
+      or(hasRole(ROLES.STUDENT), hasRole(ROLES.INSTRUCTOR), hasRole(ROLES.SUPER_ADMIN)),
       rule("register.challenge_ownership")
         .subject<{ id: string }>()
         .resource<{ challengeUserId: string }>()
@@ -17,9 +17,9 @@ export const RegisterDevicePolicy = policy("device.register")
       rule("register.challenge_pending")
         .resource<{ challengeStatus: string }>()
         .check(({ resource }) => resource.challengeStatus === CHALLENGE_STATUS.PENDING),
-      rule("register.challenge_not_expired")
-        .resource<{ challengeExpiresAt: Date }>()
-        .check(({ resource }) => new Date() <= resource.challengeExpiresAt)
+      rule("register.device_registration_allowed")
+        .resource<{ canRegisterDevice: boolean }>()
+        .check(({ resource }) => resource.canRegisterDevice)
     )
   )
   .build();

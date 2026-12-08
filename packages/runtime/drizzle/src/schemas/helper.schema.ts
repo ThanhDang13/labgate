@@ -21,6 +21,13 @@ export const ISO8601Timestamp = (
     .$defaultFn(() => new Date().toISOString());
 };
 
+export const NullableISO8601Timestamp = (
+  name: string,
+  config?: { withTimezone?: boolean; precision?: number }
+) => {
+  return text(name).$type<string | null>();
+};
+
 export const TimeOfDay = (name: string) => {
   return text(name).$type<string>();
 };

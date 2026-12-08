@@ -4,9 +4,15 @@ import { RegisterDeviceCommand } from "@labgate/api/modules/access-control/appli
 import {
   DEVICE_CHALLENGE_REPOSITORY,
   DEVICE_REPOSITORY,
+  DEVICE_AUDIT_LOG_REPOSITORY,
   type DeviceChallengeRepository,
-  type DeviceRepository
+  type DeviceRepository,
+  type DeviceAuditLogRepository
 } from "@labgate/api/modules/access-control/application/ports";
+import {
+  USER_REPOSITORY,
+  type UserRepository
+} from "@labgate/api/modules/identity/application/ports";
 import {
   PUBLIC_KEY_VALIDATOR,
   SIGNATURE_VERIFIER,
@@ -14,6 +20,10 @@ import {
   type SignatureVerifier
 } from "@labgate/api/modules/access-control/domain/ports";
 import { Device } from "@labgate/api/modules/access-control/domain/entities";
+import {
+  DeviceAuditLog,
+  DeviceAuditEvent
+} from "@labgate/api/modules/access-control/domain/entities/device-audit-log";
 import {
   UserId,
   DeviceChallengeId,
@@ -25,7 +35,8 @@ import { Authorize } from "@yasa/nest-policy";
 import { RegisterDevicePolicy } from "@labgate/api/modules/access-control/application/policies/register-device.policy";
 import {
   INVALID_SIGNATURE,
-  CHALLENGE_NOT_FOUND
+  CHALLENGE_NOT_FOUND,
+  CHALLENGE_EXPIRED
 } from "@labgate/api/modules/access-control/domain/errors";
 
 @CommandHandler(RegisterDeviceCommand)
@@ -35,6 +46,10 @@ export class RegisterDeviceHandler implements ICommandHandler<RegisterDeviceComm
     private readonly challenges: DeviceChallengeRepository,
     @Inject(DEVICE_REPOSITORY)
     private readonly devices: DeviceRepository,
+    @Inject(DEVICE_AUDIT_LOG_REPOSITORY)
+    private readonly deviceAuditLogs: DeviceAuditLogRepository,
+    @Inject(USER_REPOSITORY)
+    private readonly users: UserRepository,
     @Inject(PUBLIC_KEY_VALIDATOR)
     private readonly validator: PublicKeyValidator,
     @Inject(SIGNATURE_VERIFIER)
@@ -46,10 +61,17 @@ export class RegisterDeviceHandler implements ICommandHandler<RegisterDeviceComm
   async execute(command: RegisterDeviceCommand) {
     const { userId, challengeId, publicKey: publicKeyString, signature } = command.payload;
 
-    // Load and validate challenge (policy already checked ownership, status, expiry)
+    // Load and validate challenge
     const challenge = await this.challenges.findById(DeviceChallengeId.rehydrate(challengeId));
     if (!challenge) {
       throw CHALLENGE_NOT_FOUND.create();
+    }
+
+    // Check if challenge is expired and mark as invalid
+    if (challenge.isExpired()) {
+      challenge.markAsInvalid();
+      await this.challenges.save(challenge);
+      throw CHALLENGE_EXPIRED.create();
     }
 
     // Check attempt count
@@ -93,6 +115,27 @@ export class RegisterDeviceHandler implements ICommandHandler<RegisterDeviceComm
     });
 
     await this.devices.save(device);
+
+    // Block future device registrations for this user
+    const user = await this.users.findById(userId);
+    if (user) {
+      user.blockDeviceRegistration();
+      await this.users.save(user);
+    }
+
+    // Log device registration event
+    const auditLog = DeviceAuditLog.create({
+      deviceId: device.id,
+      userId: userIdVo,
+      event: DeviceAuditEvent.REGISTERED,
+      performedBy: userIdVo, // User registered their own device
+      metadata: {
+        challengeId: challenge.id.toString(),
+        publicKeyFingerprint: publicKey.toString().substring(0, 16) + "..."
+      }
+    });
+
+    await this.deviceAuditLogs.save(auditLog);
 
     return {
       deviceId: device.id.toString(),

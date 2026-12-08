@@ -2,7 +2,6 @@ import { Command } from "@nestjs/cqrs";
 
 export type CreateReaderSessionCommandPayload = {
   publicKey: string;
-  roomId: string;
   timestamp: number;
   signature: string;
 };
@@ -10,6 +9,7 @@ export type CreateReaderSessionCommandPayload = {
 export type CreateReaderSessionCommandResult = {
   sessionId: string;
   nonce: string;
+  roomId: string;  // Backend returns roomId (looked up from reader)
   expiresAt: string;
 };
 

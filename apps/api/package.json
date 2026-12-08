@@ -10,6 +10,7 @@
     "@nestjs/platform-fastify": "^10.0.0",
     "@nestjs/schedule": "^12.0.1",
     "@nestjs/swagger": "catalog:",
+    "@nestjs/throttler": "^6.2.1",
     "@yasa/ddd": "workspace:*",
     "@yasa/nest-config": "workspace:*",
     "@yasa/nest-drizzle": "workspace:*",

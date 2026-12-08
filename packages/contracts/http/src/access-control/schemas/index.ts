@@ -1,6 +1,5 @@
 export * from "./create-challenge.schema";
 export * from "./register-device.schema";
-export * from "./grant-access.schema";
 export * from "./create-room.schema";
 export * from "./update-room.schema";
 export * from "./change-room-status.schema";
@@ -16,6 +15,7 @@ export * from "./list-room-managers.schema";
 export * from "./list-room-access.schema";
 export * from "./revoke-device.schema";
 export * from "./list-access-logs.schema";
+export * from "./list-device-audit-logs.schema";
 export * from "./create-reader.schema";
 export * from "./update-reader.schema";
 export * from "./revoke-reader.schema";

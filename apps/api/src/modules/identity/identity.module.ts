@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { IdentityController } from "@labgate/api/modules/identity/presentation/controllers/identity.controller";
+import { UserManagementController } from "@labgate/api/modules/identity/presentation/controllers/user-management.controller";
 import { DrizzleUserRepository } from "@labgate/api/modules/identity/infrastructure/persistence/drizzle-user.repository";
 import { DrizzleRefreshTokenRepository } from "@labgate/api/modules/identity/infrastructure/persistence/drizzle-refresh-token.repository";
 import { Argon2PasswordHasher } from "@labgate/api/modules/identity/infrastructure/adapters/argon2-password-hasher";
@@ -15,7 +16,7 @@ const commandHandlers = Object.values(CommandHandlers);
 const queryHandlers = Object.values(QueryHandlers);
 
 @Module({
-  controllers: [IdentityController],
+  controllers: [IdentityController, UserManagementController],
   providers: [
     ...commandHandlers,
     ...queryHandlers,

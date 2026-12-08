@@ -289,8 +289,10 @@ export class RoomController {
       new ListAccessLogsQuery({
         roomId: query.roomId,
         userId: query.userId,
-        limit: query.limit,
-        offset: query.offset
+        pageIndex: query.pageIndex,
+        pageSize: query.pageSize,
+        sortBy: query.sortBy,
+        order: query.order
       })
     );
   }

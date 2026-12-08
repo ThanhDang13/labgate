@@ -1,5 +1,6 @@
 import { Module, OnApplicationShutdown } from "@nestjs/common";
 import { CqrsModule } from "@nestjs/cqrs";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { ConfigIntegration, otelConfig } from "@labgate/api/integrations/config";
 import { DatabaseIntegration } from "@labgate/api/integrations/database/database.integration";
 import { ErrorIntegration } from "@labgate/api/integrations/error/error.integration";
@@ -17,6 +18,23 @@ import { AccessControlModule } from "@labgate/api/modules/access-control/access-
 @Module({
   imports: [
     CqrsModule.forRoot(),
+    ThrottlerModule.forRoot([
+      {
+        name: 'short',
+        ttl: 1000,  // 1 second
+        limit: 3,   // 3 requests per second
+      },
+      {
+        name: 'medium',
+        ttl: 10000,  // 10 seconds
+        limit: 20,   // 20 requests per 10 seconds
+      },
+      {
+        name: 'long',
+        ttl: 60000,  // 60 seconds
+        limit: 100,  // 100 requests per minute
+      }
+    ]),
     ClsModule.forRoot({
       global: true,
       middleware: {
