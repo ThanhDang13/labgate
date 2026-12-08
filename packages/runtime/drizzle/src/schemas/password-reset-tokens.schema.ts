@@ -1,4 +1,4 @@
-import { pgTable, text, pgEnum, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, pgEnum, integer, uuid } from "drizzle-orm/pg-core";
 import { timestamps, ISO8601Timestamp, asPgEnum } from "./helper.schema";
 import { PASSWORD_RESET_TOKEN_STATUS, type PasswordResetTokenStatus } from "@labgate/shared";
 import { users } from "./users.schema";
@@ -9,8 +9,8 @@ export const passwordResetTokenStatusEnum = pgEnum(
 );
 
 export const passwordResetTokens = pgTable("password_reset_tokens", {
-  id: text("id").primaryKey(),
-  userId: text("user_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
     .notNull()
     .references(() => users.id, {
       onDelete: "cascade"
