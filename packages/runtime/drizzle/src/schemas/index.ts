@@ -9,3 +9,4 @@ export * from "./readers.schema";
 export * from "./access-sessions.schema";
 export * from "./access-logs.schema";
 export * from "./device-audit-log.schema";
+export * from "./password-reset-tokens.schema";

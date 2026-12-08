@@ -3,10 +3,12 @@ import { IdentityController } from "@labgate/api/modules/identity/presentation/c
 import { UserManagementController } from "@labgate/api/modules/identity/presentation/controllers/user-management.controller";
 import { DrizzleUserRepository } from "@labgate/api/modules/identity/infrastructure/persistence/drizzle-user.repository";
 import { DrizzleRefreshTokenRepository } from "@labgate/api/modules/identity/infrastructure/persistence/drizzle-refresh-token.repository";
+import { DrizzlePasswordResetTokenRepository } from "@labgate/api/modules/identity/infrastructure/persistence/drizzle-password-reset-token.repository";
 import { Argon2PasswordHasher } from "@labgate/api/modules/identity/infrastructure/adapters/argon2-password-hasher";
 import { Sha256TokenHasher } from "@labgate/api/modules/identity/infrastructure/adapters/sha256-token-hasher";
-import { USER_REPOSITORY, REFRESH_TOKEN_REPOSITORY } from "@labgate/api/modules/identity/application/ports";
-import { PASSWORD_HASHER, TOKEN_HASHER } from "@labgate/api/modules/identity/domain/ports";
+import { ConsoleEmailSender } from "@labgate/api/modules/identity/infrastructure/adapters/console-email-sender";
+import { USER_REPOSITORY, REFRESH_TOKEN_REPOSITORY, PASSWORD_RESET_TOKEN_REPOSITORY } from "@labgate/api/modules/identity/application/ports";
+import { PASSWORD_HASHER, TOKEN_HASHER, EMAIL_SENDER } from "@labgate/api/modules/identity/domain/ports";
 import { InternalSubjectResolver } from "@labgate/api/modules/identity/application/policies/internal-subject.resolver";
 import { InitResourceResolver } from "@labgate/api/modules/identity/application/policies/init-resource.resolver";
 import * as CommandHandlers from "@labgate/api/modules/identity/application/commands/handlers";
@@ -22,8 +24,10 @@ const queryHandlers = Object.values(QueryHandlers);
     ...queryHandlers,
     { provide: USER_REPOSITORY, useClass: DrizzleUserRepository },
     { provide: REFRESH_TOKEN_REPOSITORY, useClass: DrizzleRefreshTokenRepository },
+    { provide: PASSWORD_RESET_TOKEN_REPOSITORY, useClass: DrizzlePasswordResetTokenRepository },
     { provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher },
     { provide: TOKEN_HASHER, useClass: Sha256TokenHasher },
+    { provide: EMAIL_SENDER, useClass: ConsoleEmailSender },
     InternalSubjectResolver,
     InitResourceResolver
   ],

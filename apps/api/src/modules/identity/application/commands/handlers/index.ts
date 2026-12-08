@@ -6,3 +6,5 @@ export * from "@labgate/api/modules/identity/application/commands/handlers/creat
 export * from "@labgate/api/modules/identity/application/commands/handlers/update-user.handler";
 export * from "@labgate/api/modules/identity/application/commands/handlers/delete-user.handler";
 export * from "@labgate/api/modules/identity/application/commands/handlers/change-password.handler";
+export * from "@labgate/api/modules/identity/application/commands/handlers/request-password-reset.handler";
+export * from "@labgate/api/modules/identity/application/commands/handlers/verify-otp-reset-password.handler";

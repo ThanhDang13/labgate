@@ -102,6 +102,10 @@ export class User extends BaseEntity {
     this.role = role;
   }
 
+  changePassword(password: Password) {
+    this.password = password;
+  }
+
   deactivate() {
     this.isActive = false;
   }

@@ -9,3 +9,5 @@ export * from "./get-user.contract";
 export * from "./update-user.contract";
 export * from "./delete-user.contract";
 export * from "./change-password.contract";
+export * from "./request-password-reset.contract";
+export * from "./verify-otp-reset-password.contract";

@@ -3,3 +3,10 @@ export const ROLES = {
   INSTRUCTOR: "INSTRUCTOR",
   SUPER_ADMIN: "SUPER_ADMIN"
 } as const;
+
+export const PASSWORD_RESET_TOKEN_STATUS = {
+  PENDING: "PENDING",
+  USED: "USED",
+  EXPIRED: "EXPIRED",
+  INVALID: "INVALID"
+} as const;

@@ -8,12 +8,16 @@ import {
   initSuperadminContract,
   getCurrentUserContract,
   refreshContract,
-  logoutContract
+  logoutContract,
+  requestPasswordResetContract,
+  verifyOtpAndResetPasswordContract
 } from "@labgate/contracts-http/identity";
 import { LoginCommand } from "@labgate/api/modules/identity/application/commands/login.command";
 import { InitSuperadminCommand } from "@labgate/api/modules/identity/application/commands/init-superadmin.command";
 import { RefreshTokenCommand } from "@labgate/api/modules/identity/application/commands/refresh-token.command";
 import { LogoutCommand } from "@labgate/api/modules/identity/application/commands/logout.command";
+import { RequestPasswordResetCommand } from "@labgate/api/modules/identity/application/commands/request-password-reset.command";
+import { VerifyOtpAndResetPasswordCommand } from "@labgate/api/modules/identity/application/commands/verify-otp-reset-password.command";
 import {
   LoginInputDto,
   LoginOutputDto
@@ -31,6 +35,14 @@ import {
   LogoutOutputDto
 } from "@labgate/api/modules/identity/presentation/dto/logout.dto";
 import { GetCurrentUserOutputDto } from "@labgate/api/modules/identity/presentation/dto/get-current-user.dto";
+import {
+  RequestPasswordResetInputDto,
+  RequestPasswordResetOutputDto
+} from "@labgate/api/modules/identity/presentation/dto/request-password-reset.dto";
+import {
+  VerifyOtpAndResetPasswordInputDto,
+  VerifyOtpAndResetPasswordOutputDto
+} from "@labgate/api/modules/identity/presentation/dto/verify-otp-reset-password.dto";
 import { ContractRoute } from "@labgate/api/integrations/security/decorator";
 import { CurrentUser, type JwtPayload } from "@yasa/nest-jwt";
 import { ContextStore, type PolicyContext } from "@yasa/nest-policy";
@@ -40,6 +52,8 @@ const InitSuperadminRoute = ContractRoute(initSuperadminContract);
 const GetCurrentUserRoute = ContractRoute(getCurrentUserContract);
 const RefreshRoute = ContractRoute(refreshContract);
 const LogoutRoute = ContractRoute(logoutContract);
+const RequestPasswordResetRoute = ContractRoute(requestPasswordResetContract);
+const VerifyOtpAndResetPasswordRoute = ContractRoute(verifyOtpAndResetPasswordContract);
 
 @ApiTags("AUTH")
 @Controller()
@@ -112,5 +126,29 @@ export class IdentityController {
   @Get("ping")
   ping() {
     return "pong";
+  }
+
+  @Throttle({ short: { limit: 3, ttl: 60000 } })  // 3 requests per minute
+  @RequestPasswordResetRoute
+  @Response(RequestPasswordResetOutputDto)
+  async requestPasswordReset(@Body() dto: RequestPasswordResetInputDto) {
+    return this.commandBus.execute(
+      new RequestPasswordResetCommand({
+        usernameOrEmail: dto.usernameOrEmail
+      })
+    );
+  }
+
+  @Throttle({ short: { limit: 5, ttl: 60000 } })  // 5 attempts per minute
+  @VerifyOtpAndResetPasswordRoute
+  @Response(VerifyOtpAndResetPasswordOutputDto)
+  async verifyOtpAndResetPassword(@Body() dto: VerifyOtpAndResetPasswordInputDto) {
+    return this.commandBus.execute(
+      new VerifyOtpAndResetPasswordCommand({
+        usernameOrEmail: dto.usernameOrEmail,
+        otp: dto.otp,
+        newPassword: dto.newPassword
+      })
+    );
   }
 }

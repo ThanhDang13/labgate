@@ -9,3 +9,5 @@ export * from "./get-user.schema";
 export * from "./update-user.schema";
 export * from "./delete-user.schema";
 export * from "./change-password.schema";
+export * from "./request-password-reset.schema";
+export * from "./verify-otp-reset-password.schema";
