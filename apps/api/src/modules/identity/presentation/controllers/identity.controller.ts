@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { CommandBus } from "@nestjs/cqrs";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Response } from "@yasa/nest-http";
 import { Throttle, SkipThrottle } from "@nestjs/throttler";
 import {
@@ -18,6 +18,7 @@ import { RefreshTokenCommand } from "@labgate/api/modules/identity/application/c
 import { LogoutCommand } from "@labgate/api/modules/identity/application/commands/logout.command";
 import { RequestPasswordResetCommand } from "@labgate/api/modules/identity/application/commands/request-password-reset.command";
 import { VerifyOtpAndResetPasswordCommand } from "@labgate/api/modules/identity/application/commands/verify-otp-reset-password.command";
+import { GetMeQuery } from "@labgate/api/modules/identity/application/queries/get-me.query";
 import {
   LoginInputDto,
   LoginOutputDto
@@ -60,6 +61,7 @@ const VerifyOtpAndResetPasswordRoute = ContractRoute(verifyOtpAndResetPasswordCo
 export class IdentityController {
   constructor(
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     @ContextStore() private readonly policyContext: PolicyContext
   ) {}
 
@@ -116,9 +118,18 @@ export class IdentityController {
   @GetCurrentUserRoute
   @Response(GetCurrentUserOutputDto)
   async getCurrentUser(@CurrentUser() user: JwtPayload) {
+    const me = await this.queryBus.execute(
+      new GetMeQuery({
+        userId: user.id
+      })
+    );
+
     return {
-      id: user.id,
-      roles: user.roles
+      id: me.id,
+      roles: [me.role],
+      email: me.email,
+      fullname: me.fullname,
+      studentId: me.studentId
     };
   }
 

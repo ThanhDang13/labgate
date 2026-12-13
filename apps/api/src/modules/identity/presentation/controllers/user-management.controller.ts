@@ -82,7 +82,11 @@ export class UserManagementController {
     return this.queryBus.execute(
       new ListUsersQuery({
         role: dto.role,
-        isActive: dto.isActive
+        isActive: dto.isActive,
+        pageIndex: dto.pageIndex,
+        pageSize: dto.pageSize,
+        sortBy: dto.sortBy,
+        order: dto.order
       })
     );
   }

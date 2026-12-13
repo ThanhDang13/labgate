@@ -1,21 +1,26 @@
 import { z } from "zod";
+import { createPaginationQuerySchema, paginatedResponseSchema } from "@labgate/shared";
 import { ROLES } from "@labgate/shared";
 
-export const listUsersQuerySchema = z.object({
+const userSortByEnum = z.enum(["createdAt", "fullname", "email"]);
+
+export const listUsersQuerySchema = createPaginationQuerySchema({
+  sortBy: userSortByEnum.default("createdAt")
+}).extend({
   role: z.enum([ROLES.STUDENT, ROLES.INSTRUCTOR, ROLES.SUPER_ADMIN]).optional(),
   isActive: z.boolean().optional()
 });
 
-export const listUsersResponseSchema = z.object({
-  users: z.array(
-    z.object({
-      id: z.uuid(),
-      email: z.string().email(),
-      fullname: z.string(),
-      role: z.string(),
-      isActive: z.boolean(),
-      studentId: z.string().optional(),
-      createdAt: z.iso.datetime()
-    })
-  )
+const userItemSchema = z.object({
+  id: z.uuid(),
+  email: z.string().email(),
+  fullname: z.string(),
+  role: z.string(),
+  isActive: z.boolean(),
+  canRegisterDevice: z.boolean(),
+  studentId: z.string().optional(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime()
 });
+
+export const listUsersResponseSchema = paginatedResponseSchema(userItemSchema);

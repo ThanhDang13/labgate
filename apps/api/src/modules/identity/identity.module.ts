@@ -11,6 +11,7 @@ import { USER_REPOSITORY, REFRESH_TOKEN_REPOSITORY, PASSWORD_RESET_TOKEN_REPOSIT
 import { PASSWORD_HASHER, TOKEN_HASHER, EMAIL_SENDER } from "@labgate/api/modules/identity/domain/ports";
 import { InternalSubjectResolver } from "@labgate/api/modules/identity/application/policies/internal-subject.resolver";
 import { InitResourceResolver } from "@labgate/api/modules/identity/application/policies/init-resource.resolver";
+import { GetMeResourceResolver } from "@labgate/api/modules/identity/application/policies/get-me-resource.resolver";
 import * as CommandHandlers from "@labgate/api/modules/identity/application/commands/handlers";
 import * as QueryHandlers from "@labgate/api/modules/identity/application/queries/handlers";
 
@@ -29,7 +30,8 @@ const queryHandlers = Object.values(QueryHandlers);
     { provide: TOKEN_HASHER, useClass: Sha256TokenHasher },
     { provide: EMAIL_SENDER, useClass: ConsoleEmailSender },
     InternalSubjectResolver,
-    InitResourceResolver
+    InitResourceResolver,
+    GetMeResourceResolver
   ],
   exports: [USER_REPOSITORY, REFRESH_TOKEN_REPOSITORY]
 })
