@@ -37,7 +37,8 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
           eq(schemas.roomAccess.userId, userId),
           or(
             sql`${schemas.roomAccess.expiresAt} IS NULL`,
-            sql`${schemas.roomAccess.expiresAt} > NOW()`
+            // expires_at is ISO-8601 text (toISOString) - cast before comparing with NOW()
+            sql`(${schemas.roomAccess.expiresAt})::timestamptz > NOW()`
           )
         )
       );
