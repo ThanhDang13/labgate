@@ -42,13 +42,18 @@ export class ListAccessLogsHandler implements IQueryHandler<ListAccessLogsQuery>
         id: schemas.accessLogs.id,
         deviceId: schemas.accessLogs.deviceId,
         roomId: schemas.accessLogs.roomId,
+        roomName: schemas.rooms.name,
+        building: schemas.rooms.building,
+        floor: schemas.rooms.floor,
         userId: schemas.accessLogs.userId,
         timestamp: schemas.accessLogs.timestamp,
         decision: schemas.accessLogs.decision,
         reason: schemas.accessLogs.reason,
+        reasonCode: schemas.accessLogs.reasonCode,
         createdAt: schemas.accessLogs.createdAt
       })
       .from(schemas.accessLogs)
+      .innerJoin(schemas.rooms, eq(schemas.rooms.id, schemas.accessLogs.roomId))
       .where(whereClause)
       .orderBy(sql`${sortColumn} ${orderFn}`)
       .limit(pageSize)

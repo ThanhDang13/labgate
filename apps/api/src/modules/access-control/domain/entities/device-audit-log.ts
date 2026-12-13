@@ -5,7 +5,8 @@ import { UserId } from "@labgate/api/modules/access-control/domain/value-objects
 
 export enum DeviceAuditEvent {
   REGISTERED = "REGISTERED",
-  REVOKED = "REVOKED"
+  REVOKED = "REVOKED",
+  SELF_REVOKED = "SELF_REVOKED"
 }
 
 interface DeviceAuditLogProps {

@@ -102,9 +102,7 @@ export class RegisterDeviceHandler implements ICommandHandler<RegisterDeviceComm
     challenge.markAsUsed();
     await this.challenges.save(challenge);
 
-    // Create public key VO with validation
-
-    // Revoke existing active device for this user
+    // Revoke existing devices for this user (policy guarantees no active registration)
     const userIdVo = UserId.rehydrate(userId);
     await this.devices.revokeAllByUserId(userIdVo);
 
@@ -116,7 +114,7 @@ export class RegisterDeviceHandler implements ICommandHandler<RegisterDeviceComm
 
     await this.devices.save(device);
 
-    // Block future device registrations for this user
+    // Block future device registrations for this user (admin unlock required to re-register)
     const user = await this.users.findById(userId);
     if (user) {
       user.blockDeviceRegistration();

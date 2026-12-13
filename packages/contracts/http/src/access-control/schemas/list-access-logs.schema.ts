@@ -14,10 +14,14 @@ const accessLogItemSchema = z.object({
   id: z.uuid(),
   deviceId: z.uuid(),
   roomId: z.uuid(),
+  roomName: z.string(),
+  building: z.string(),
+  floor: z.number().int(),
   userId: z.uuid(),
   timestamp: z.iso.datetime(),
   decision: z.string(),
   reason: z.string().nullable(),
+  reasonCode: z.string().nullable(),
   createdAt: z.iso.datetime()
 });
 

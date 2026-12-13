@@ -1,5 +1,6 @@
 export * from "./users.schema";
 export * from "./devices.schema";
+export * from "./device-unlock-requests.schema";
 export * from "./refresh-tokens.schema";
 export * from "./device-challenges.schema";
 export * from "./rooms.schema";

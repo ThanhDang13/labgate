@@ -37,6 +37,7 @@ import {
 } from "@labgate/api/modules/access-control/application/errors";
 import { INVALID_SIGNATURE } from "@labgate/api/modules/access-control/domain/errors";
 import { AccessLog } from "@labgate/api/modules/access-control/domain/entities/access-log";
+import { resolveAccessDenialCode } from "@labgate/api/modules/access-control/application/policies/access-denial-codes";
 import { ACCESS_DECISION } from "@labgate/shared";
 import { Database } from "@yasa/nest-drizzle";
 import { eq } from "drizzle-orm";
@@ -175,7 +176,10 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
           userId: UserId.rehydrate(userRow.id),
           roomId: RoomId.rehydrate(roomId),
           decision: ACCESS_DECISION.DENIED,
-          reason: `Policy denied: ${error.params.policyName} - ${error.params.reason} - Failed rules: ${error.params.failedRules.join(", ")}`
+          reason: `Policy denied: ${error.params.policyName} - ${error.params.reason} - Failed rules: ${error.params.failedRules.join(", ")}`,
+          // Stable machine-readable denial code (curated mapping with explicit precedence;
+          // null when no known rule matches, e.g. synthetic not(...) names)
+          reasonCode: resolveAccessDenialCode(error.params.failedRules)
         });
 
         await this.accessLogRepository.save(deniedLog);

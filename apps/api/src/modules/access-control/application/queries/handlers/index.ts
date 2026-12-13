@@ -8,3 +8,7 @@ export * from "@labgate/api/modules/access-control/application/queries/handlers/
 export * from "@labgate/api/modules/access-control/application/queries/handlers/get-reader.handler";
 export * from "@labgate/api/modules/access-control/application/queries/handlers/list-readers.handler";
 export * from "@labgate/api/modules/access-control/application/queries/handlers/list-device-audit-logs.handler";
+export * from "@labgate/api/modules/access-control/application/queries/handlers/list-device-unlock-requests.handler";
+export * from "@labgate/api/modules/access-control/application/queries/handlers/list-my-access-logs.handler";
+export * from "@labgate/api/modules/access-control/application/queries/handlers/get-my-access-summary.handler";
+export * from "@labgate/api/modules/access-control/application/queries/handlers/get-my-device-unlock-request.handler";

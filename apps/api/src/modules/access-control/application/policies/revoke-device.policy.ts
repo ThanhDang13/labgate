@@ -1,22 +1,12 @@
-import { policy, rule, and, or } from "@yasa/nest-policy";
+import { policy } from "@yasa/nest-policy";
 import { hasRole } from "@labgate/contracts-policy";
 import { CallerSubject } from "@labgate/api/integrations/policy/caller-subject.resolver";
-import { RevokeDeviceResource } from "@labgate/api/modules/access-control/application/policies/revoke-device-resource.resolver";
 import { ROLES } from "@labgate/shared";
 
+// Admin-only: JWT ownership alone must not revoke a device (device = the lab pass).
+// Device owners migrate their device via signed self-revoke (POST /devices/self-revoke),
+// which keeps the registration lifecycle under admin control for lost/stolen cases.
 export const RevokeDevicePolicy = policy("device.revoke")
   .subject(CallerSubject)
-  .resource(RevokeDeviceResource)
-  .rule(
-    or(
-      hasRole(ROLES.SUPER_ADMIN),
-      and(
-        or(hasRole(ROLES.STUDENT), hasRole(ROLES.INSTRUCTOR)),
-        rule("revoke.device_ownership")
-          .subject<{ id: string }>()
-          .resource<{ deviceUserId: string }>()
-          .check(({ subject, resource }) => subject.id === resource.deviceUserId)
-      )
-    )
-  )
+  .rule(hasRole(ROLES.SUPER_ADMIN))
   .build();

@@ -23,6 +23,7 @@ export const accessLogs = pgTable("access_logs", {
     .references(() => rooms.id, { onDelete: "cascade" }),
   decision: accessDecisionEnum("decision").notNull().$type<AccessDecision>(),
   reason: text("reason"),
+  reasonCode: text("reason_code"),
   timestamp: ISO8601Timestamp("timestamp", { withTimezone: true }).notNull(),
   ...timestamps
 });

@@ -36,6 +36,12 @@ export const INVALID_USER_ID = error()
   .message("Invalid user ID format")
   .build();
 
+export const DEVICE_UNLOCK_REQUEST_ALREADY_RESOLVED = error()
+  .code("device.unlock_request.already_resolved")
+  .category("conflict")
+  .message("Device unlock request has already been resolved")
+  .build();
+
 export const SESSION_DEVICE_ALREADY_ATTACHED = error()
   .code("session.device.already_attached")
   .category("validation")

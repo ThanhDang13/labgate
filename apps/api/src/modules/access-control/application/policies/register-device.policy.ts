@@ -17,7 +17,7 @@ export const RegisterDevicePolicy = policy("device.register")
       rule("register.challenge_pending")
         .resource<{ challengeStatus: string }>()
         .check(({ resource }) => resource.challengeStatus === CHALLENGE_STATUS.PENDING),
-      rule("register.device_registration_allowed")
+      rule("register.registration_locked")
         .resource<{ canRegisterDevice: boolean }>()
         .check(({ resource }) => resource.canRegisterDevice)
     )

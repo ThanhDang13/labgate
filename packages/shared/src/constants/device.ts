@@ -8,3 +8,9 @@ export const DEVICE_STATUS = {
   ACTIVE: "ACTIVE",
   REVOKED: "REVOKED"
 } as const;
+
+export const DEVICE_UNLOCK_REQUEST_STATUS = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED"
+} as const;

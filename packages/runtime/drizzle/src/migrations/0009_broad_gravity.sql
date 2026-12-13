@@ -1,0 +1,1 @@
+ALTER TABLE "device_unlock_requests" ADD COLUMN "reason" text;

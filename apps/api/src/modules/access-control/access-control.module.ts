@@ -3,6 +3,8 @@ import { IdentityModule } from "@labgate/api/modules/identity/identity.module";
 import { DeviceController } from "@labgate/api/modules/access-control/presentation/controllers/device.controller";
 import { RoomController } from "@labgate/api/modules/access-control/presentation/controllers/room.controller";
 import { AdminReaderController } from "@labgate/api/modules/access-control/presentation/controllers/admin-reader.controller";
+import { AdminDeviceController } from "@labgate/api/modules/access-control/presentation/controllers/admin-device.controller";
+import { MeController } from "@labgate/api/modules/access-control/presentation/controllers/me.controller";
 import { ReaderController } from "@labgate/api/modules/access-control/presentation/controllers/reader.controller";
 import { DrizzleDeviceChallengeRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-device-challenge.repository";
 import { DrizzleDeviceRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-device.repository";
@@ -13,6 +15,7 @@ import { DrizzleRoomAccessRepository } from "@labgate/api/modules/access-control
 import { DrizzleRoomManagerRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-room-manager.repository";
 import { DrizzleReaderRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-reader.repository";
 import { DrizzleDeviceAuditLogRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-device-audit-log.repository";
+import { DrizzleDeviceUnlockRequestRepository } from "@labgate/api/modules/access-control/infrastructure/persistence/drizzle-device-unlock-request.repository";
 import { EcdsaP256Validator } from "@labgate/api/modules/access-control/infrastructure/adapters/ecdsa-p256-validator";
 import { EcdsaSignatureVerifier } from "@labgate/api/modules/access-control/infrastructure/adapters/ecdsa-signature-verifier";
 import {
@@ -24,10 +27,12 @@ import {
   ROOM_ACCESS_REPOSITORY,
   ROOM_MANAGER_REPOSITORY,
   READER_REPOSITORY,
-  DEVICE_AUDIT_LOG_REPOSITORY
+  DEVICE_AUDIT_LOG_REPOSITORY,
+  DEVICE_UNLOCK_REQUEST_REPOSITORY
 } from "@labgate/api/modules/access-control/application/ports";
 import { PUBLIC_KEY_VALIDATOR, SIGNATURE_VERIFIER } from "@labgate/api/modules/access-control/domain/ports";
 import { RegisterDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/register-device-resource.resolver";
+import { CreateChallengeResourceResolver } from "@labgate/api/modules/access-control/application/policies/create-challenge-resource.resolver";
 import { GetRoomResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-room-resource.resolver";
 import { GrantRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/grant-room-access-resource.resolver";
 import { RevokeDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-device-resource.resolver";
@@ -36,6 +41,10 @@ import { ListRoomAccessResourceResolver } from "@labgate/api/modules/access-cont
 import { RevokeRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-room-access-resource.resolver";
 import { InternalGrantAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/internal-grant-access-resource.resolver";
 import { ListDeviceAuditLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-device-audit-logs-resource.resolver";
+import { RequestDeviceUnlockResourceResolver } from "@labgate/api/modules/access-control/application/policies/request-device-unlock-resource.resolver";
+import { ListMyAccessLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-my-access-logs-resource.resolver";
+import { GetMyAccessSummaryResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-my-access-summary-resource.resolver";
+import { GetMyDeviceUnlockRequestResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-my-device-unlock-request-resource.resolver";
 import * as CommandHandlers from "@labgate/api/modules/access-control/application/commands/handlers";
 import * as QueryHandlers from "@labgate/api/modules/access-control/application/queries/handlers";
 
@@ -44,7 +53,7 @@ const queryHandlers = Object.values(QueryHandlers);
 
 @Module({
   imports: [IdentityModule],
-  controllers: [DeviceController, RoomController, AdminReaderController, ReaderController],
+  controllers: [DeviceController, RoomController, AdminReaderController, AdminDeviceController, MeController, ReaderController],
   providers: [
     ...commandHandlers,
     ...queryHandlers,
@@ -57,9 +66,11 @@ const queryHandlers = Object.values(QueryHandlers);
     { provide: ROOM_MANAGER_REPOSITORY, useClass: DrizzleRoomManagerRepository },
     { provide: READER_REPOSITORY, useClass: DrizzleReaderRepository },
     { provide: DEVICE_AUDIT_LOG_REPOSITORY, useClass: DrizzleDeviceAuditLogRepository },
+    { provide: DEVICE_UNLOCK_REQUEST_REPOSITORY, useClass: DrizzleDeviceUnlockRequestRepository },
     { provide: PUBLIC_KEY_VALIDATOR, useClass: EcdsaP256Validator },
     { provide: SIGNATURE_VERIFIER, useClass: EcdsaSignatureVerifier },
     RegisterDeviceResourceResolver,
+    CreateChallengeResourceResolver,
     GetRoomResourceResolver,
     GrantRoomAccessResourceResolver,
     RevokeDeviceResourceResolver,
@@ -67,7 +78,11 @@ const queryHandlers = Object.values(QueryHandlers);
     ListRoomAccessResourceResolver,
     RevokeRoomAccessResourceResolver,
     InternalGrantAccessResourceResolver,
-    ListDeviceAuditLogsResourceResolver
+    ListDeviceAuditLogsResourceResolver,
+    RequestDeviceUnlockResourceResolver,
+    ListMyAccessLogsResourceResolver,
+    GetMyAccessSummaryResourceResolver,
+    GetMyDeviceUnlockRequestResourceResolver
   ],
   exports: [DEVICE_CHALLENGE_REPOSITORY, DEVICE_REPOSITORY]
 })

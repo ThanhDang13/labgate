@@ -2,16 +2,22 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Response } from "@yasa/nest-http";
-import { Throttle } from "@nestjs/throttler";
+import { Throttle, SkipThrottle } from "@nestjs/throttler";
 import {
   createChallengeContract,
   registerDeviceContract,
   revokeDeviceContract,
-  listDeviceAuditLogsContract
+  selfRevokeDeviceContract,
+  listDeviceAuditLogsContract,
+  requestDeviceUnlockContract,
+  getMyDeviceUnlockRequestContract
 } from "@labgate/contracts-http/access-control";
 import { CreateChallengeCommand } from "@labgate/api/modules/access-control/application/commands/create-challenge.command";
 import { RegisterDeviceCommand } from "@labgate/api/modules/access-control/application/commands/register-device.command";
 import { RevokeDeviceCommand } from "@labgate/api/modules/access-control/application/commands/revoke-device.command";
+import { RequestDeviceUnlockCommand } from "@labgate/api/modules/access-control/application/commands/request-device-unlock.command";
+import { SelfRevokeDeviceCommand } from "@labgate/api/modules/access-control/application/commands/self-revoke-device.command";
+import { GetMyDeviceUnlockRequestQuery } from "@labgate/api/modules/access-control/application/queries/get-my-device-unlock-request.query";
 import { ListDeviceAuditLogsQuery } from "@labgate/api/modules/access-control/application/queries/list-device-audit-logs.query";
 import { CreateChallengeOutputDto } from "@labgate/api/modules/access-control/presentation/dto/create-challenge.dto";
 import {
@@ -23,16 +29,28 @@ import {
   RevokeDeviceOutputDto
 } from "@labgate/api/modules/access-control/presentation/dto/revoke-device.dto";
 import {
+  SelfRevokeDeviceInputDto,
+  SelfRevokeDeviceOutputDto
+} from "@labgate/api/modules/access-control/presentation/dto/self-revoke-device.dto";
+import {
   ListDeviceAuditLogsInputDto,
   ListDeviceAuditLogsOutputDto
 } from "@labgate/api/modules/access-control/presentation/dto/list-device-audit-logs.dto";
+import {
+  RequestDeviceUnlockInputDto,
+  RequestDeviceUnlockOutputDto
+} from "@labgate/api/modules/access-control/presentation/dto/request-device-unlock.dto";
+import { GetMyDeviceUnlockRequestOutputDto } from "@labgate/api/modules/access-control/presentation/dto/get-my-device-unlock-request.dto";
 import { ContractRoute } from "@labgate/api/integrations/security/decorator";
 import { CurrentUser, type JwtPayload } from "@yasa/nest-jwt";
 
 const CreateChallengeRoute = ContractRoute(createChallengeContract);
 const RegisterDeviceRoute = ContractRoute(registerDeviceContract);
 const RevokeDeviceRoute = ContractRoute(revokeDeviceContract);
+const SelfRevokeDeviceRoute = ContractRoute(selfRevokeDeviceContract);
 const ListDeviceAuditLogsRoute = ContractRoute(listDeviceAuditLogsContract);
+const RequestDeviceUnlockRoute = ContractRoute(requestDeviceUnlockContract);
+const GetMyDeviceUnlockRequestRoute = ContractRoute(getMyDeviceUnlockRequestContract);
 
 @ApiTags("DEVICE")
 @Controller()
@@ -68,6 +86,20 @@ export class DeviceController {
   }
 
   @Throttle({ medium: { limit: 5, ttl: 10000 } })  // 5 revocations per 10 seconds
+  @SelfRevokeDeviceRoute
+  @Response(SelfRevokeDeviceOutputDto)
+  async selfRevokeDevice(@Body() dto: SelfRevokeDeviceInputDto, @CurrentUser() user: JwtPayload) {
+    return this.commandBus.execute(
+      new SelfRevokeDeviceCommand({
+        userId: user.id,
+        deviceId: dto.deviceId,
+        timestamp: dto.timestamp,
+        signature: dto.signature
+      })
+    );
+  }
+
+  @Throttle({ medium: { limit: 5, ttl: 10000 } })  // 5 revocations per 10 seconds
   @RevokeDeviceRoute
   @Response(RevokeDeviceOutputDto)
   async revokeDevice(@Param() params: RevokeDeviceParamsDto, @CurrentUser() user: JwtPayload) {
@@ -75,6 +107,32 @@ export class DeviceController {
       new RevokeDeviceCommand({
         deviceId: params.deviceId,
         revokedBy: user.id
+      })
+    );
+  }
+
+  @Throttle({ medium: { limit: 3, ttl: 60000 } })  // 3 unlock requests per minute
+  @RequestDeviceUnlockRoute
+  @Response(RequestDeviceUnlockOutputDto)
+  async requestDeviceUnlock(
+    @Body() dto: RequestDeviceUnlockInputDto,
+    @CurrentUser() user: JwtPayload
+  ) {
+    return this.commandBus.execute(
+      new RequestDeviceUnlockCommand({
+        userId: user.id,
+        reason: dto.reason
+      })
+    );
+  }
+
+  @SkipThrottle()  // No throttle for authenticated status checks
+  @GetMyDeviceUnlockRequestRoute
+  @Response(GetMyDeviceUnlockRequestOutputDto)
+  async getMyUnlockRequest(@CurrentUser() user: JwtPayload) {
+    return this.queryBus.execute(
+      new GetMyDeviceUnlockRequestQuery({
+        userId: user.id
       })
     );
   }

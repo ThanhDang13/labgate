@@ -35,3 +35,21 @@ export const READER_NOT_FOUND = error()
   .category("not_found")
   .message("Reader not found")
   .build();
+
+export const DEVICE_ALREADY_REVOKED = error()
+  .code("device.already_revoked")
+  .category("conflict")
+  .message("Device has already been revoked")
+  .build();
+
+export const SELF_REVOKE_SIGNATURE_EXPIRED = error()
+  .code("device.self_revoke.signature_expired")
+  .category("validation")
+  .message("Self-revoke signature timestamp is missing, malformed, or outside the accepted window")
+  .build();
+
+export const DEVICE_UNLOCK_REQUEST_NOT_FOUND = error()
+  .code("device.unlock_request.not_found")
+  .category("not_found")
+  .message("Device unlock request not found")
+  .build();

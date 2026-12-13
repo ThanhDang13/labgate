@@ -50,6 +50,27 @@
       "when": 1796772891320,
       "tag": "0006_new_mysterio",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797101353734,
+      "tag": "0007_classy_sphinx",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797119204906,
+      "tag": "0008_adorable_black_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797141229358,
+      "tag": "0009_broad_gravity",
+      "breakpoints": true
     }
   ]
 }

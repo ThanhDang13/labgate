@@ -12,6 +12,7 @@ interface AccessLogProps {
   roomId: RoomId;
   decision: AccessDecision;
   reason: string | null;
+  reasonCode: string | null;
   timestamp: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -23,6 +24,7 @@ interface CreateAccessLogProps {
   roomId: RoomId;
   decision: AccessDecision;
   reason?: string | null;
+  reasonCode?: string | null;
 }
 
 interface RehydrateAccessLogProps {
@@ -32,6 +34,7 @@ interface RehydrateAccessLogProps {
   roomId: string;
   decision: AccessDecision;
   reason: string | null;
+  reasonCode: string | null;
   timestamp: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -55,6 +58,9 @@ export class AccessLog extends BaseEntity {
 
   @Accessor({ readonly: true })
   public readonly reason!: string | null;
+
+  @Accessor({ readonly: true })
+  public readonly reasonCode!: string | null;
 
   @Accessor({ readonly: true })
   public readonly timestamp!: Date;
@@ -81,6 +87,7 @@ export class AccessLog extends BaseEntity {
         roomId: props.roomId,
         decision: props.decision,
         reason: props.reason ?? null,
+        reasonCode: props.reasonCode ?? null,
         timestamp: now,
         createdAt: now,
         updatedAt: now
@@ -97,6 +104,7 @@ export class AccessLog extends BaseEntity {
         roomId: RoomId.rehydrate(props.roomId),
         decision: props.decision,
         reason: props.reason,
+        reasonCode: props.reasonCode,
         timestamp: props.timestamp,
         createdAt: props.createdAt,
         updatedAt: props.updatedAt

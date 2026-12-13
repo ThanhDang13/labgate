@@ -23,6 +23,7 @@ export class DrizzleAccessLogRepository implements AccessLogRepository {
       roomId: log.roomId.toString(),
       decision: log.decision,
       reason: log.reason,
+      reasonCode: log.reasonCode,
       timestamp: log.timestamp.toISOString(),
       createdAt: log.createdAt.toISOString(),
       updatedAt: log.updatedAt.toISOString()

@@ -8,6 +8,9 @@ export * from "@labgate/api/modules/access-control/application/commands/handlers
 export * from "@labgate/api/modules/access-control/application/commands/handlers/assign-room-manager.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/revoke-room-manager.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/revoke-device.handler";
+export * from "@labgate/api/modules/access-control/application/commands/handlers/self-revoke-device.handler";
+export * from "@labgate/api/modules/access-control/application/commands/handlers/request-device-unlock.handler";
+export * from "@labgate/api/modules/access-control/application/commands/handlers/approve-device-unlock-request.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/create-reader.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/update-reader.handler";
 export * from "@labgate/api/modules/access-control/application/commands/handlers/revoke-reader.handler";

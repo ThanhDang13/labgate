@@ -7,3 +7,4 @@ export * from "@labgate/api/modules/access-control/application/ports/room-access
 export * from "@labgate/api/modules/access-control/application/ports/room-manager-repository.port";
 export * from "@labgate/api/modules/access-control/application/ports/reader-repository.port";
 export * from "@labgate/api/modules/access-control/application/ports/device-audit-log-repository.port";
+export * from "@labgate/api/modules/access-control/application/ports/device-unlock-request-repository.port";
