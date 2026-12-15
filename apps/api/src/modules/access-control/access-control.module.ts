@@ -38,6 +38,7 @@ import { GrantRoomAccessResourceResolver } from "@labgate/api/modules/access-con
 import { RevokeDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-device-resource.resolver";
 import { ListAccessLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-access-logs-resource.resolver";
 import { ListRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-room-access-resource.resolver";
+import { LookupRoomAccessCandidatesResourceResolver } from "@labgate/api/modules/access-control/application/policies/lookup-room-access-candidates-resource.resolver";
 import { RevokeRoomAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/revoke-room-access-resource.resolver";
 import { InternalGrantAccessResourceResolver } from "@labgate/api/modules/access-control/application/policies/internal-grant-access-resource.resolver";
 import { ListDeviceAuditLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-device-audit-logs-resource.resolver";
@@ -76,6 +77,7 @@ const queryHandlers = Object.values(QueryHandlers);
     RevokeDeviceResourceResolver,
     ListAccessLogsResourceResolver,
     ListRoomAccessResourceResolver,
+    LookupRoomAccessCandidatesResourceResolver,
     RevokeRoomAccessResourceResolver,
     InternalGrantAccessResourceResolver,
     ListDeviceAuditLogsResourceResolver,

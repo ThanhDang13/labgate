@@ -1,5 +1,5 @@
 import { contract } from "@yasa/dsl-http";
-import { updateUserSchema, updateUserResponseSchema } from "../schemas";
+import { userIdParamsSchema, updateUserSchema, updateUserResponseSchema } from "../schemas";
 
 export const updateUserContract = contract("identity.update_user")
   .patch("/users/:id")
@@ -8,6 +8,7 @@ export const updateUserContract = contract("identity.update_user")
   .summary("Update user")
   .description("Updates user profile information. Only accessible by SUPER_ADMIN.")
   .protected("jwt")
+  .params(userIdParamsSchema)
   .body(updateUserSchema)
   .response(updateUserResponseSchema)
   .build();

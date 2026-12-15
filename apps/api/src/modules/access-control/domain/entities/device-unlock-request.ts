@@ -108,6 +108,17 @@ export class DeviceUnlockRequest extends BaseEntity {
     return this.status === DEVICE_UNLOCK_REQUEST_STATUS.PENDING;
   }
 
+  reject(resolvedBy: UserId): Date {
+    if (!this.isPending()) {
+      throw DEVICE_UNLOCK_REQUEST_ALREADY_RESOLVED.create();
+    }
+
+    this.status = DEVICE_UNLOCK_REQUEST_STATUS.REJECTED;
+    this.resolvedAt = new Date();
+    this.resolvedBy = resolvedBy;
+    return this.resolvedAt;
+  }
+
   approve(resolvedBy: UserId): void {
     if (!this.isPending()) {
       throw DEVICE_UNLOCK_REQUEST_ALREADY_RESOLVED.create();

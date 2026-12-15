@@ -1,5 +1,5 @@
 import { contract } from "@yasa/dsl-http";
-import { getUserResponseSchema } from "../schemas";
+import { userIdParamsSchema, getUserResponseSchema } from "../schemas";
 
 export const getUserContract = contract("identity.get_user")
   .get("/users/:id")
@@ -8,5 +8,6 @@ export const getUserContract = contract("identity.get_user")
   .summary("Get user by ID")
   .description("Retrieves a single user by ID. Only accessible by SUPER_ADMIN.")
   .protected("jwt")
+  .params(userIdParamsSchema)
   .response(getUserResponseSchema)
   .build();

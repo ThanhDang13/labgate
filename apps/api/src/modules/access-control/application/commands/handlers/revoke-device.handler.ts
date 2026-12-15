@@ -5,15 +5,26 @@ import { Transactional } from "@yasa/nest-drizzle";
 import { primaryDatabase } from "@labgate/api/integrations/database/database.config";
 import { RevokeDeviceCommand } from "@labgate/api/modules/access-control/application/commands/revoke-device.command";
 import { RevokeDevicePolicy } from "@labgate/api/modules/access-control/application/policies/revoke-device.policy";
-import { DEVICE_REPOSITORY, DEVICE_AUDIT_LOG_REPOSITORY, DEVICE_UNLOCK_REQUEST_REPOSITORY } from "@labgate/api/modules/access-control/application/ports";
-import type { DeviceRepository, DeviceAuditLogRepository, DeviceUnlockRequestRepository } from "@labgate/api/modules/access-control/application/ports";
+import {
+  DEVICE_REPOSITORY,
+  DEVICE_AUDIT_LOG_REPOSITORY,
+  DEVICE_UNLOCK_REQUEST_REPOSITORY
+} from "@labgate/api/modules/access-control/application/ports";
+import type {
+  DeviceRepository,
+  DeviceAuditLogRepository,
+  DeviceUnlockRequestRepository
+} from "@labgate/api/modules/access-control/application/ports";
 import {
   USER_REPOSITORY,
   type UserRepository
 } from "@labgate/api/modules/identity/application/ports";
 import { DeviceId } from "@labgate/api/modules/access-control/domain/value-objects/device-id";
 import { UserId } from "@labgate/api/modules/access-control/domain/value-objects/user-id";
-import { DeviceAuditLog, DeviceAuditEvent } from "@labgate/api/modules/access-control/domain/entities/device-audit-log";
+import {
+  DeviceAuditLog,
+  DeviceAuditEvent
+} from "@labgate/api/modules/access-control/domain/entities/device-audit-log";
 import { DeviceUnlockRequest } from "@labgate/api/modules/access-control/domain/entities/device-unlock-request";
 import { DEVICE_NOT_FOUND } from "@labgate/api/modules/access-control/application/errors";
 
@@ -50,7 +61,7 @@ export class RevokeDeviceHandler implements ICommandHandler<RevokeDeviceCommand>
       deviceId: device.id,
       userId: device.userId,
       event: DeviceAuditEvent.REVOKED,
-      performedBy: UserId.rehydrate(revokedBy),  // Who revoked it
+      performedBy: UserId.rehydrate(revokedBy), // Who revoked it
       metadata: {
         deviceStatus: device.status,
         revokedAt: device.revokedAt!.toISOString()
@@ -68,12 +79,12 @@ export class RevokeDeviceHandler implements ICommandHandler<RevokeDeviceCommand>
     }
 
     // Raise a pending unlock request for admins to action (idempotent per user)
-    const pendingRequest = await this.unlockRequests.findPendingByUserId(device.userId);
-    if (!pendingRequest) {
-      await this.unlockRequests.save(
-        DeviceUnlockRequest.create({ userId: device.userId })
-      );
-    }
+    // const pendingRequest = await this.unlockRequests.findPendingByUserId(device.userId);
+    // if (!pendingRequest) {
+    //   await this.unlockRequests.save(
+    //     DeviceUnlockRequest.create({ userId: device.userId })
+    //   );
+    // }
 
     return {
       id: device.id.toString(),

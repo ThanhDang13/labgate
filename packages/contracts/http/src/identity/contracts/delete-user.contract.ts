@@ -1,5 +1,5 @@
 import { contract } from "@yasa/dsl-http";
-import { deleteUserResponseSchema } from "../schemas";
+import { userIdParamsSchema, deleteUserResponseSchema } from "../schemas";
 
 export const deleteUserContract = contract("identity.delete_user")
   .delete("/users/:id")
@@ -8,5 +8,6 @@ export const deleteUserContract = contract("identity.delete_user")
   .summary("Delete user")
   .description("Deletes a user account. Only accessible by SUPER_ADMIN.")
   .protected("jwt")
+  .params(userIdParamsSchema)
   .response(deleteUserResponseSchema)
   .build();

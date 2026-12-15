@@ -16,6 +16,7 @@ import {
   revokeRoomManagerContract,
   listRoomManagersContract,
   listRoomAccessContract,
+  lookupRoomAccessCandidatesContract,
   listAccessLogsContract
 } from "@labgate/contracts-http/access-control";
 import { CreateRoomCommand } from "@labgate/api/modules/access-control/application/commands/create-room.command";
@@ -31,6 +32,7 @@ import { ListAllRoomsQuery } from "@labgate/api/modules/access-control/applicati
 import { GetRoomQuery } from "@labgate/api/modules/access-control/application/queries/get-room.query";
 import { ListRoomManagersQuery } from "@labgate/api/modules/access-control/application/queries/list-room-managers.query";
 import { ListRoomAccessQuery } from "@labgate/api/modules/access-control/application/queries/list-room-access.query";
+import { LookupRoomAccessCandidatesQuery } from "@labgate/api/modules/access-control/application/queries/lookup-room-access-candidates.query";
 import { ListAccessLogsQuery } from "@labgate/api/modules/access-control/application/queries/list-access-logs.query";
 import {
   CreateRoomInputDto,
@@ -89,6 +91,11 @@ import {
   ListRoomAccessOutputDto
 } from "@labgate/api/modules/access-control/presentation/dto/list-room-access.dto";
 import {
+  LookupRoomAccessCandidatesParamsDto,
+  LookupRoomAccessCandidatesInputDto,
+  LookupRoomAccessCandidatesOutputDto
+} from "@labgate/api/modules/access-control/presentation/dto/lookup-room-access-candidates.dto";
+import {
   ListAccessLogsQueryDto,
   ListAccessLogsOutputDto
 } from "@labgate/api/modules/access-control/presentation/dto/list-access-logs.dto";
@@ -108,6 +115,7 @@ const AssignRoomManagerRoute = ContractRoute(assignRoomManagerContract);
 const RevokeRoomManagerRoute = ContractRoute(revokeRoomManagerContract);
 const ListRoomManagersRoute = ContractRoute(listRoomManagersContract);
 const ListRoomAccessRoute = ContractRoute(listRoomAccessContract);
+const LookupRoomAccessCandidatesRoute = ContractRoute(lookupRoomAccessCandidatesContract);
 const ListAccessLogsRoute = ContractRoute(listAccessLogsContract);
 
 @ApiTags("ROOM")
@@ -278,6 +286,20 @@ export class RoomController {
     return this.queryBus.execute(
       new ListRoomAccessQuery({
         roomId: params.roomId
+      })
+    );
+  }
+
+  @LookupRoomAccessCandidatesRoute
+  @Response(LookupRoomAccessCandidatesOutputDto)
+  async lookupRoomAccessCandidates(
+    @Param() params: LookupRoomAccessCandidatesParamsDto,
+    @Body() dto: LookupRoomAccessCandidatesInputDto
+  ) {
+    return this.queryBus.execute(
+      new LookupRoomAccessCandidatesQuery({
+        roomId: params.roomId,
+        identifiers: dto.identifiers
       })
     );
   }

@@ -6,6 +6,7 @@ export * from "./logout.schema";
 export * from "./create-user.schema";
 export * from "./list-users.schema";
 export * from "./get-user.schema";
+export * from "./user-id-params.schema";
 export * from "./update-user.schema";
 export * from "./delete-user.schema";
 export * from "./change-password.schema";

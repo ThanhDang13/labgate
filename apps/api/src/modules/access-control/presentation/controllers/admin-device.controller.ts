@@ -4,6 +4,7 @@ import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Response } from "@yasa/nest-http";
 import {
   listDeviceUnlockRequestsContract,
+  rejectDeviceUnlockRequestContract,
   approveDeviceUnlockRequestContract
 } from "@labgate/contracts-http/access-control";
 import { ApproveDeviceUnlockRequestCommand } from "@labgate/api/modules/access-control/application/commands/approve-device-unlock-request.command";
@@ -13,9 +14,15 @@ import {
   ApproveDeviceUnlockRequestParamsDto,
   ApproveDeviceUnlockRequestOutputDto
 } from "@labgate/api/modules/access-control/presentation/dto/approve-device-unlock-request.dto";
+import { RejectDeviceUnlockRequestCommand } from "@labgate/api/modules/access-control/application/commands/reject-device-unlock-request.command";
+import {
+  RejectDeviceUnlockRequestParamsDto,
+  RejectDeviceUnlockRequestOutputDto
+} from "@labgate/api/modules/access-control/presentation/dto/reject-device-unlock-request.dto";
 import { ContractRoute } from "@labgate/api/integrations/security/decorator";
 import { CurrentUser, type JwtPayload } from "@yasa/nest-jwt";
 
+const RejectDeviceUnlockRequestRoute = ContractRoute(rejectDeviceUnlockRequestContract);
 const ListDeviceUnlockRequestsRoute = ContractRoute(listDeviceUnlockRequestsContract);
 const ApproveDeviceUnlockRequestRoute = ContractRoute(approveDeviceUnlockRequestContract);
 
@@ -40,6 +47,17 @@ export class AdminDeviceController {
         pageSize: query.pageSize,
         order: query.order
       })
+    );
+  }
+
+  @RejectDeviceUnlockRequestRoute
+  @Response(RejectDeviceUnlockRequestOutputDto)
+  async rejectDeviceUnlockRequest(
+    @Param() params: RejectDeviceUnlockRequestParamsDto,
+    @CurrentUser() user: JwtPayload
+  ) {
+    return this.commandBus.execute(
+      new RejectDeviceUnlockRequestCommand({ requestId: params.requestId, rejectedBy: user.id })
     );
   }
 
