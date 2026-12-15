@@ -1,0 +1,8 @@
+{
+  "name": "@labgate/web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/web/src",
+  "prefix": "labgate",
+  "tags": []
+}
