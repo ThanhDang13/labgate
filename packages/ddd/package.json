@@ -20,5 +20,6 @@
     "@yasa/dsl-error": "workspace:*",
     "@yasa/primitives": "workspace:*",
     "tslib": "catalog:"
-  }
+  },
+  "type": "module"
 }

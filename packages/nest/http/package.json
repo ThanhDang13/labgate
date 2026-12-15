@@ -30,5 +30,6 @@
     "@nestjs/swagger": "catalog:",
     "zod": "catalog:",
     "@nestjs/core": "catalog:"
-  }
+  },
+  "type": "module"
 }

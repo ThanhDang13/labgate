@@ -8,7 +8,9 @@
     },
     "baseUrl": "./src",
     "paths": {
-      "src/*": ["*"]
+      "src/*": [
+        "*"
+      ]
     },
     "transform": {
       "legacyDecorator": true,
@@ -18,7 +20,9 @@
     "keepClassNames": true
   },
   "module": {
-    "type": "commonjs"
+    "type": "es6",
+    "resolveFully": true,
+    "outFileExtension": "js"
   },
   "sourceMaps": true
 }

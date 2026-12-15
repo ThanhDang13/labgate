@@ -1,13 +1,28 @@
 {
   "$schema": "https://swc.rs/schema.json",
   "jsc": {
-    "parser": { "syntax": "typescript", "decorators": true, "dynamicImport": true },
+    "parser": {
+      "syntax": "typescript",
+      "decorators": true,
+      "dynamicImport": true
+    },
     "baseUrl": "./src",
-    "paths": { "src/*": ["*"] },
-    "transform": { "legacyDecorator": true, "decoratorMetadata": true },
+    "paths": {
+      "src/*": [
+        "*"
+      ]
+    },
+    "transform": {
+      "legacyDecorator": true,
+      "decoratorMetadata": true
+    },
     "target": "es2022",
     "keepClassNames": true
   },
-  "module": { "type": "commonjs" },
+  "module": {
+    "type": "es6",
+    "resolveFully": true,
+    "outFileExtension": "js"
+  },
   "sourceMaps": true
 }

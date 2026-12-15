@@ -10,9 +10,9 @@ RUN corepack enable
 # --- Stage 2: Fetch Store (Cached across ALL apps until pnpm-lock.yaml changes) ---
 FROM base AS fetch
 WORKDIR /app
-COPY pnpm-lock.yaml package.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN corepack prepare --activate
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch --ignore-scripts
 
 # --- Stage 3: Production Builder ---
 FROM fetch AS builder

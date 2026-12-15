@@ -72,10 +72,10 @@ async function start() {
     otelConfig.load(process.env);
 
     if (otelConfig.get().enabled) {
-      await import("./instrumentation.js");
+      await import("./instrumentation");
     }
 
-    const { bootstrap } = await import("./bootstrap.js");
+    const { bootstrap } = await import("./bootstrap");
     app = await bootstrap();
     setProcessPhase("process");
   } catch (err) {

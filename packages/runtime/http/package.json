@@ -19,5 +19,6 @@
   "dependencies": {
     "@yasa/dsl-http": "workspace:*",
     "tslib": "catalog:"
-  }
+  },
+  "type": "module"
 }

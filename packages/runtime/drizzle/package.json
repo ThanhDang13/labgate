@@ -48,5 +48,6 @@
     "drizzle-kit": "catalog:",
     "pg": "catalog:",
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }

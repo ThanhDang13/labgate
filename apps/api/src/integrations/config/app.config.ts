@@ -1,4 +1,5 @@
 import { config, env, type InferConfig } from "@yasa/nest-config";
+import { buildPostgresUrl } from "@labgate/runtime-drizzle";
 import { LogLevel } from "@yasa/nest-logger";
 import { z } from "zod";
 
@@ -61,7 +62,6 @@ export const databaseConfig = config("database.primary")
   .derive(
     "url",
     (c) => {
-      const { buildPostgresUrl } = require("@labgate/runtime-drizzle");
       return buildPostgresUrl({
         user: c.user,
         password: c.password,

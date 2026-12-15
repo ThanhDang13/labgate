@@ -6,5 +6,6 @@
     "./eslint": "./eslint.config.mjs",
     "./eslint-nest": "./nest-eslint.config.mjs",
     "./prettier": "./prettier.config.js"
-  }
+  },
+  "type": "module"
 }

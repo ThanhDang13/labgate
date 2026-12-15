@@ -24,5 +24,6 @@
   "peerDependencies": {
     "@nestjs/common": "catalog:",
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }

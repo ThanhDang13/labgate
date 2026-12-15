@@ -48,5 +48,6 @@
     "tslib": "catalog:",
     "uuid": "^14.0.1",
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }

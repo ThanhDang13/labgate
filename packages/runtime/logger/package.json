@@ -23,5 +23,6 @@
   },
   "devDependencies": {
     "pino-pretty": "catalog:"
-  }
+  },
+  "type": "module"
 }

@@ -3,7 +3,6 @@ export * from "./drizzle.module-options";
 export * from "./drizzle.decorator";
 export * from "./transaction.decorator";
 export * from "./transaction.types";
-export * from "./tokens";
 
 export type { DrizzleModuleOptions } from "./drizzle.module-options";
 export type { DrizzleModuleOptions as DrizzleModuleConfig } from "./drizzle.module-options";

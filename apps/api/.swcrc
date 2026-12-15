@@ -1,6 +1,8 @@
 {
   "$schema": "https://swc.rs/schema.json",
-  "exclude": ["node_modules"],
+  "exclude": [
+    "node_modules"
+  ],
   "jsc": {
     "parser": {
       "syntax": "typescript",
@@ -9,7 +11,9 @@
     },
     "baseUrl": "./src",
     "paths": {
-      "@labgate/api/*": ["./*"]
+      "@labgate/api/*": [
+        "./*"
+      ]
     },
     "transform": {
       "legacyDecorator": true,
@@ -19,7 +23,9 @@
     "keepClassNames": true
   },
   "module": {
-    "type": "commonjs"
+    "type": "es6",
+    "resolveFully": true,
+    "outFileExtension": "js"
   },
   "sourceMaps": true
 }

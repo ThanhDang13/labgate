@@ -20,5 +20,6 @@
     "@yasa/dsl-trace": "workspace:*",
     "@opentelemetry/api": "^1.9.0",
     "tslib": "catalog:"
-  }
+  },
+  "type": "module"
 }

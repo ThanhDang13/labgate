@@ -22,5 +22,6 @@
   },
   "peerDependencies": {
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }

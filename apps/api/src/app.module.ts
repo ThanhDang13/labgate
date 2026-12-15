@@ -63,7 +63,7 @@ import { AccessControlModule } from "@labgate/api/modules/access-control/access-
 export class AppModule implements OnApplicationShutdown {
   async onApplicationShutdown() {
     if (otelConfig.get().enabled) {
-      const { shutdownOtel } = await import("./instrumentation.js");
+      const { shutdownOtel } = await import("./instrumentation");
       await shutdownOtel();
     }
   }

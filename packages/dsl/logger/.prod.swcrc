@@ -7,7 +7,11 @@
       "dynamicImport": true
     },
     "baseUrl": "./src",
-    "paths": { "src/*": ["*"] },
+    "paths": {
+      "src/*": [
+        "*"
+      ]
+    },
     "transform": {
       "legacyDecorator": true,
       "decoratorMetadata": true
@@ -16,7 +20,9 @@
     "keepClassNames": true
   },
   "module": {
-    "type": "commonjs"
+    "type": "es6",
+    "resolveFully": true,
+    "outFileExtension": "js"
   },
   "sourceMaps": false,
   "minify": true

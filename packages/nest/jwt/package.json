@@ -28,5 +28,6 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }

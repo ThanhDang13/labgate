@@ -29,5 +29,6 @@
     "@nestjs/core": "catalog:",
     "nestjs-cls": "catalog:"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "type": "module"
 }

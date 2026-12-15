@@ -26,18 +26,6 @@
       "types": "./dist/access-control/index.d.ts",
       "import": "./dist/access-control/index.js",
       "default": "./dist/access-control/index.js"
-    },
-    "./election": {
-      "@yasa/source": "./src/election/index.ts",
-      "types": "./dist/election/index.d.ts",
-      "import": "./dist/election/index.js",
-      "default": "./dist/election/index.js"
-    },
-    "./ballot": {
-      "@yasa/source": "./src/ballot/index.ts",
-      "types": "./dist/ballot/index.d.ts",
-      "import": "./dist/ballot/index.js",
-      "default": "./dist/ballot/index.js"
     }
   },
   "dependencies": {
@@ -48,5 +36,6 @@
   },
   "peerDependencies": {
     "zod": "catalog:"
-  }
+  },
+  "type": "module"
 }
