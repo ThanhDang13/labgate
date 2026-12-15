@@ -6,7 +6,7 @@ import {
   type DrizzleDatabase
 } from "@labgate/api/integrations/database/database.config";
 import * as schemas from "@labgate/runtime-drizzle/schemas";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { GrantRoomAccessCommandPayload } from "@labgate/api/modules/access-control/application/commands/grant-room-access.command";
 
 export const GrantRoomAccessResource = resolver("grant_room_access")
@@ -22,7 +22,8 @@ export class GrantRoomAccessResourceResolver extends GrantRoomAccessResource.imp
     super();
   }
 
-  override readonly resolve: ResolveOf<typeof GrantRoomAccessResource> = async ({ payload }) => {
+  override readonly resolve: ResolveOf<typeof GrantRoomAccessResource> = async ({ payload, identity }) => {
+    if (!("id" in identity)) return null;
     const { roomId } = payload;
 
     const room = await this.db.query.rooms.findFirst({
@@ -34,7 +35,10 @@ export class GrantRoomAccessResourceResolver extends GrantRoomAccessResource.imp
     }
 
     const managerRecord = await this.db.query.roomManagers.findFirst({
-      where: eq(schemas.roomManagers.roomId, roomId)
+      where: and(
+        eq(schemas.roomManagers.roomId, roomId),
+        eq(schemas.roomManagers.instructorId, identity.id)
+      )
     });
 
     return {

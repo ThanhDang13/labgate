@@ -38,7 +38,10 @@ export class GetRoomResourceResolver extends GetRoomResource.implement() {
     }
 
     const managerRecord = await this.db.query.roomManagers.findFirst({
-      where: eq(schemas.roomManagers.roomId, roomId)
+      where: and(
+        eq(schemas.roomManagers.roomId, roomId),
+        eq(schemas.roomManagers.instructorId, userId)
+      )
     });
 
     const explicitAccess = await this.db.query.roomAccess.findFirst({
