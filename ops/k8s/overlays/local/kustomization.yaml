@@ -12,3 +12,16 @@ patches:
     target:
       kind: Deployment
       name: api
+
+  - patch: |-
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: api
+        annotations:
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.tls: "true"
+      spec:
+        tls:
+          - hosts: [api.labgate.localhost]
+            secretName: api-local-tls

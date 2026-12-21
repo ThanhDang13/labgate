@@ -19,6 +19,7 @@
               k3d
               tilt
               kubectl
+              openssl
               gnumake
             ];
 

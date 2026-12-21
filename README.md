@@ -186,3 +186,23 @@ nx run @labgate/runtime-drizzle:db:migrate    # apply to the database
 
 - `docs/LEARNED_PATTERNS.md` — working notes on patterns used across the codebase (local,
   untracked).
+
+## Test API HTTPS on local Kubernetes
+
+The local Kustomize overlay publishes the API at `https://api.labgate.localhost`
+through Traefik. There is no HTTP route for this hostname. With the LabGate k3d
+cluster running and its kubeconfig at `.kube/config`:
+
+```sh
+make tls-local                        # OpenSSL is included in the Nix dev shell
+tilt trigger api                      # in the running LabGate Tilt instance
+curl --fail --cacert .kube/tls/ca.crt \
+  --resolve api.labgate.localhost:443:127.0.0.1 \
+  https://api.labgate.localhost/api/ping
+```
+
+The script installs the leaf certificate and private key as the `api-local-tls`
+Secret in namespace `labgate`. Certificate files stay under the ignored
+`.kube/tls/` directory. Only the public `ca.crt` is used to verify the server;
+don't install it system-wide or reuse it for production. The local k3d port
+mapping listens on loopback only. The production overlay is unchanged.

@@ -7,7 +7,7 @@ KUBE_CONFIG  := $(abspath $(KUBE_DIR)/config)
 export KUBECONFIG := $(KUBE_CONFIG)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up down start stop clean status
+.PHONY: help setup tls-local up down start stop clean status
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -24,6 +24,9 @@ setup: ## Create k3d cluster, kubeconfig, and default namespace
 	@k3d kubeconfig write $(CLUSTER_NAME) -o $(KUBE_CONFIG)
 	@kubectl create namespace $(NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
 	@kubectl config set-context --current --namespace=$(NAMESPACE)
+
+tls-local: ## Generate and install the HTTPS certificate for the local API
+	@bash ops/k3d/tls-local.sh
 
 up: start ## Start cluster and run Tilt
 	@tilt up
