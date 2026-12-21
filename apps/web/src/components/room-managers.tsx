@@ -11,6 +11,7 @@ import {
   AlertDialogTitle
 } from "@yasa/react-ui/components/ui/alert-dialog";
 import { Button } from "@yasa/react-ui/components/ui/button";
+import { PersonLabel } from "@labgate/web/components/management/shared";
 import { useAppForm } from "@labgate/web/components/form/hooks/use-app-form";
 import {
   assignManagerOptions,
@@ -62,11 +63,9 @@ export function RoomManagers({ roomId }: { roomId: string }) {
   return (
     <section className="space-y-4 rounded-xl border p-5">
       <h2 className="font-semibold">Giảng viên quản lý</h2>
-      {managers.data.map(({ id, instructorId }) => (
+      {managers.data.map(({ id, instructorId, instructor }) => (
         <div key={id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="break-all">
-            {options.find(({ value }) => value === instructorId)?.label ?? instructorId}
-          </span>
+          <PersonLabel person={instructor ?? candidates.find((user) => user.id === instructorId)} id={instructorId} />
           <Button
             variant="outline"
             size="sm"

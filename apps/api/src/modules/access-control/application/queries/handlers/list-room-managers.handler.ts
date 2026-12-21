@@ -15,16 +15,16 @@ export class ListRoomManagersHandler implements IQueryHandler<ListRoomManagersQu
   async execute(query: ListRoomManagersQuery) {
     const { roomId } = query.payload;
 
-    const managers = await this.db.query.roomManagers.findMany({
-      where: eq(schemas.roomManagers.roomId, roomId)
-    });
-
-    return managers.map((manager) => ({
-      id: manager.id,
-      instructorId: manager.instructorId,
-      roomId: manager.roomId,
-      assignedBy: manager.assignedBy,
-      createdAt: manager.createdAt
-    }));
+    return this.db.select({
+      id: schemas.roomManagers.id,
+      instructorId: schemas.roomManagers.instructorId,
+      roomId: schemas.roomManagers.roomId,
+      assignedBy: schemas.roomManagers.assignedBy,
+      createdAt: schemas.roomManagers.createdAt,
+      instructor: { fullname: schemas.users.fullname, studentId: schemas.users.studentId }
+    })
+      .from(schemas.roomManagers)
+      .leftJoin(schemas.users, eq(schemas.users.id, schemas.roomManagers.instructorId))
+      .where(eq(schemas.roomManagers.roomId, roomId));
   }
 }

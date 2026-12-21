@@ -43,6 +43,7 @@ import {
 import { GetMyDeviceUnlockRequestOutputDto } from "@labgate/api/modules/access-control/presentation/dto/get-my-device-unlock-request.dto";
 import { ContractRoute } from "@labgate/api/integrations/security/decorator";
 import { CurrentUser, type JwtPayload } from "@yasa/nest-jwt";
+import { ROLES } from "@labgate/shared";
 
 const CreateChallengeRoute = ContractRoute(createChallengeContract);
 const RegisterDeviceRoute = ContractRoute(registerDeviceContract);
@@ -140,10 +141,13 @@ export class DeviceController {
   @ListDeviceAuditLogsRoute
   @Response(ListDeviceAuditLogsOutputDto)
   async listDeviceAuditLogs(@Query() query: ListDeviceAuditLogsInputDto, @CurrentUser() user: JwtPayload) {
+    const isAdmin = user.roles.includes(ROLES.SUPER_ADMIN);
     return this.queryBus.execute(
       new ListDeviceAuditLogsQuery({
         deviceId: query.deviceId,
-        userId: query.userId || user.id,  // Default to current user
+        userId: query.userId ?? (isAdmin ? undefined : user.id),
+        userSearch: query.userSearch,
+        includeOtherActor: isAdmin,
         pageIndex: query.pageIndex,
         pageSize: query.pageSize,
         sortBy: query.sortBy,

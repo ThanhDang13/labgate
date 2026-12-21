@@ -16,7 +16,8 @@ export const POLICY_DENIED = error()
     z.object({
       policyName: z.string(),
       reason: denyReasonSchema,
-      failedRules: z.array(z.string())
+      failedRules: z.array(z.string()),
+      reasonCode: z.string().optional()
     })
   )
   .message((p) => `Policy authorization denied: ${p.policyName}`)

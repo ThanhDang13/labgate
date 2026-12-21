@@ -7,6 +7,7 @@ export type ListRoomsQueryPayload = {
   sortBy: "name" | "building" | "createdAt";
   order: "asc" | "desc";
   userId: string;
+  userRoles: readonly string[];
 };
 
 export type ListRoomsQueryResult = {

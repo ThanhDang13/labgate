@@ -13,6 +13,7 @@ const roomItemSchema = z.object({
   building: z.string(),
   floor: z.number().int(),
   status: z.enum([ROOM_STATUS.ACTIVE, ROOM_STATUS.INACTIVE, ROOM_STATUS.MAINTENANCE]),
+  managedByMe: z.boolean(),
   requiresExplicitAccess: z.boolean(),
   operatingHoursStart: z.string().nullable(),
   operatingHoursEnd: z.string().nullable()

@@ -1,3 +1,4 @@
+import { isWithinRoomOperatingHours } from "@labgate/api/modules/access-control/domain/services/room-operating-hours";
 import { BaseEntity, Accessor } from "@yasa/ddd";
 import { RoomId } from "@labgate/api/modules/access-control/domain/value-objects/room-id";
 import { ROOM_STATUS, type RoomStatus } from "@labgate/shared";
@@ -120,12 +121,7 @@ export class Room extends BaseEntity {
   }
 
   isWithinOperatingHours(timestamp: Date = new Date()): boolean {
-    if (!this.operatingHoursStart || !this.operatingHoursEnd) {
-      return true; // No restrictions
-    }
-
-    const timeStr = timestamp.toTimeString().substring(0, 5); // "HH:MM"
-    return timeStr >= this.operatingHoursStart && timeStr <= this.operatingHoursEnd;
+    return isWithinRoomOperatingHours(timestamp, this.operatingHoursStart, this.operatingHoursEnd);
   }
 
   deactivate(): void {

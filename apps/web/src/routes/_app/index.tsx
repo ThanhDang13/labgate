@@ -7,34 +7,45 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@yasa/react-ui/components/ui/select";
 import { DoorOpen, ListChecks, Users } from "lucide-react";
 import { AccessLogs } from "@labgate/web/components/access-logs";
 import { Pagination } from "@labgate/web/components/pagination";
-import { roomsOptions, accessLogsOptions } from "@labgate/web/lib/tanstack/options/rooms";
+import {
+  roomsOptions,
+  accessLogsOptions,
+} from "@labgate/web/lib/tanstack/options/rooms";
 import { usersOptions } from "@labgate/web/lib/tanstack/options/identity";
 
 const userCountOptions = () =>
-  usersOptions({ pageIndex: 0, pageSize: 1, order: "desc", sortBy: "createdAt" });
+  usersOptions({
+    pageIndex: 0,
+    pageSize: 1,
+    order: "desc",
+    sortBy: "createdAt",
+  });
 
 const refreshIntervals = [
   { value: "0", label: "Tắt tự động làm mới" },
   { value: "30000", label: "Mỗi 30 giây" },
   { value: "60000", label: "Mỗi 1 phút" },
-  { value: "300000", label: "Mỗi 5 phút" }
+  { value: "300000", label: "Mỗi 5 phút" },
 ] as const;
 
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context: { queryClient, user, admin } }) => {
-    const rooms = await queryClient.ensureQueryData(roomsOptions(user.id, admin, 0));
+    const rooms = await queryClient.ensureQueryData(
+      roomsOptions(user.id, admin, 0),
+    );
     const roomId = admin ? undefined : rooms.data[0]?.id;
     await Promise.all([
       admin && queryClient.prefetchQuery(userCountOptions()),
-      (admin || roomId) && queryClient.prefetchQuery(accessLogsOptions(user.id, roomId, 0))
+      (admin || roomId) &&
+        queryClient.prefetchQuery(accessLogsOptions(user.id, roomId, 0)),
     ]);
   },
-  component: Dashboard
+  component: Dashboard,
 });
 
 function Dashboard() {
@@ -45,13 +56,15 @@ function Dashboard() {
   const [roomId, setRoomId] = useState("");
   const users = useQuery({
     ...userCountOptions(),
-    enabled: admin
+    enabled: admin,
   });
   const list = rooms.data?.data ?? [];
-  const selected = admin ? undefined : (list.find((room) => room.id === roomId)?.id ?? list[0]?.id);
+  const selected = admin
+    ? undefined
+    : (list.find((room) => room.id === roomId)?.id ?? list[0]?.id);
   const logs = useQuery({
     ...accessLogsOptions(user.id, selected, 0),
-    enabled: admin || Boolean(selected)
+    enabled: admin || Boolean(selected),
   });
   const refreshMs = Number(refreshInterval);
 
@@ -70,7 +83,7 @@ function Dashboard() {
       label: admin ? "Phòng thực hành" : "Phòng được phân công",
       description: admin ? "Không gian đang quản lý" : "Khu vực bạn phụ trách",
       value: rooms.data?.meta.totalCount,
-      icon: DoorOpen
+      icon: DoorOpen,
     },
     ...(admin
       ? [
@@ -78,29 +91,36 @@ function Dashboard() {
             label: "Người dùng",
             description: "Tài khoản trong hệ thống",
             value: users.data?.meta.totalCount,
-            icon: Users
-          }
+            icon: Users,
+          },
         ]
       : []),
     {
       label: admin ? "Lượt ra vào" : "Lượt ra vào phòng đã chọn",
       description: "Bản ghi có thể xem",
       value: logs.data?.meta.totalCount,
-      icon: ListChecks
-    }
+      icon: ListChecks,
+    },
   ];
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Bảng điều khiển</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Tổng quan</h1>
+          <p className="text-sm font-medium text-muted-foreground">
+            Bảng điều khiển
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+            Tổng quan
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Theo dõi hoạt động và xử lý các thay đổi trong hệ thống.
           </p>
         </div>
         <div className="w-full sm:w-52">
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="refresh-interval">
+          <label
+            className="mb-1.5 block text-xs font-medium text-muted-foreground"
+            htmlFor="refresh-interval"
+          >
             Tự động làm mới
           </label>
           <Select value={refreshInterval} onValueChange={setRefreshInterval}>
@@ -142,14 +162,21 @@ function Dashboard() {
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {metrics.map(({ label, description, value, icon: Icon }) => (
-          <Card key={label} className="overflow-hidden border-border/70 shadow-sm">
+          <Card
+            key={label}
+            className="overflow-hidden border-border/70 shadow-sm"
+          >
             <CardContent className="flex items-start justify-between gap-4 p-5">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-muted-foreground">{label}</p>
+                <p className="text-sm font-medium text-muted-foreground">
+                  {label}
+                </p>
                 <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
                   {value ?? "—"}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {description}
+                </p>
               </div>
               <span className="bg-muted text-muted-foreground grid size-10 shrink-0 place-items-center rounded-lg">
                 <Icon className="size-5" aria-hidden="true" />
@@ -167,7 +194,12 @@ function Dashboard() {
       {(admin || selected) && (
         <>
           <h2 className="font-semibold">Nhật ký gần đây</h2>
-          <AccessLogs userId={user.id} key={selected} roomId={selected} />
+          <AccessLogs
+            userId={user.id}
+            key={selected}
+            roomId={selected}
+            refetchInterval={refreshMs || false}
+          />
         </>
       )}
     </>

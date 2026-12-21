@@ -21,7 +21,20 @@ import { withAuth } from "@labgate/web/lib/api/api";
 
 export const getRoomFn = createServerFn({ method: "GET" })
   .validator(getRoomContract.getParams())
-  .handler(({ data }) => withAuth((api) => api.call(getRoomContract).params(data).execute()));
+  .handler(async ({ data }) => {
+    try {
+      const room = await withAuth((api) => api.call(getRoomContract).params(data).execute());
+      return { ok: true as const, room };
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "status" in error) {
+        if (error.status === 403 || error.status === 404) {
+          return { ok: false as const, status: error.status };
+        }
+      }
+
+      throw error;
+    }
+  });
 
 export const createRoomFn = createServerFn({ method: "POST" })
   .validator(createRoomContract.getBody())

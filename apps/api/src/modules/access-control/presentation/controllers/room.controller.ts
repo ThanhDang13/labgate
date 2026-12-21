@@ -172,7 +172,8 @@ export class RoomController {
         pageSize: query.pageSize,
         sortBy: query.sortBy,
         order: query.order,
-        userId: user.id
+        userId: user.id,
+        userRoles: user.roles
       })
     );
   }
@@ -311,6 +312,7 @@ export class RoomController {
       new ListAccessLogsQuery({
         roomId: query.roomId,
         userId: query.userId,
+        userSearch: query.userSearch,
         pageIndex: query.pageIndex,
         pageSize: query.pageSize,
         sortBy: query.sortBy,

@@ -46,6 +46,7 @@ import { RequestDeviceUnlockResourceResolver } from "@labgate/api/modules/access
 import { ListMyAccessLogsResourceResolver } from "@labgate/api/modules/access-control/application/policies/list-my-access-logs-resource.resolver";
 import { GetMyAccessSummaryResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-my-access-summary-resource.resolver";
 import { GetMyDeviceUnlockRequestResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-my-device-unlock-request-resource.resolver";
+import { GetMyDeviceResourceResolver } from "@labgate/api/modules/access-control/application/policies/get-my-device.policy";
 import * as CommandHandlers from "@labgate/api/modules/access-control/application/commands/handlers";
 import * as QueryHandlers from "@labgate/api/modules/access-control/application/queries/handlers";
 
@@ -84,6 +85,7 @@ const queryHandlers = Object.values(QueryHandlers);
     RequestDeviceUnlockResourceResolver,
     ListMyAccessLogsResourceResolver,
     GetMyAccessSummaryResourceResolver,
+    GetMyDeviceResourceResolver,
     GetMyDeviceUnlockRequestResourceResolver
   ],
   exports: [DEVICE_CHALLENGE_REPOSITORY, DEVICE_REPOSITORY]

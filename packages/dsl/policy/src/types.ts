@@ -32,6 +32,7 @@ export type Decision<Resource = never> =
       readonly effect: "deny";
       readonly reason: DenyReason;
       readonly failedRules: readonly string[];
+      readonly reasonCode?: Name;
     };
 
 declare const subjectValue: unique symbol;
@@ -77,14 +78,15 @@ export interface RuleInput<Subject, Resource> {
   readonly context?: CallContext;
 }
 
-export type RuleTree =
+export type RuleTree = { readonly reasonCode?: Name } & (
   | {
       readonly kind: "leaf";
       readonly name: Name;
       readonly check: (input: RuleInput<unknown, unknown>) => boolean;
     }
   | { readonly kind: "and" | "or"; readonly children: readonly RuleTree[] }
-  | { readonly kind: "not"; readonly child: RuleTree };
+  | { readonly kind: "not"; readonly child: RuleTree }
+);
 
 export interface RuleNode<Subject = never, Resource = never> {
   readonly tree: RuleTree;

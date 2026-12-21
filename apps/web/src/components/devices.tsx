@@ -37,12 +37,14 @@ import {
   AlertDialogTitle
 } from "@yasa/react-ui/components/ui/alert-dialog";
 import {
+  PersonLabel,
   StatusBadge,
   TableEmptyState,
   TableErrorState,
   ToolbarFilterSelect,
   UuidChip
 } from "@labgate/web/components/management/shared";
+import { personLabel, shortReference } from "@labgate/web/lib/display-identity";
 import { DataTable } from "@labgate/web/components/table/data-table";
 import { DataTableColumnHeader } from "@labgate/web/components/table/column-header";
 import { useDataTableState } from "@labgate/web/components/table/hooks/use-data-table-state";
@@ -108,17 +110,30 @@ function AuditEventBadge({ event }: { event: string }) {
   );
 }
 
-function AuditActorCell({ userId, performedBy }: { userId: string; performedBy: string }) {
+function AuditActorCell({ log }: { log: DeviceAuditLog }) {
   return (
     <div className="flex flex-col gap-1">
-      <UuidChip value={userId} />
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="text-muted-foreground shrink-0 text-xs">Thực hiện bởi</span>
-        <UuidChip value={performedBy} />
-      </div>
+      <PersonLabel person={log.user} id={log.userId} />
+      {log.performedBy === log.userId ? (
+        <span className="text-muted-foreground text-xs">Tự thực hiện</span>
+      ) : (
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-muted-foreground shrink-0 text-xs">Thực hiện bởi</span>
+          <PersonLabel person={log.actor} id={log.performedBy} />
+        </div>
+      )}
     </div>
   );
 }
+
+const AUDIT_METADATA_LABELS: Record<string, string> = {
+  challengeId: "Mã phiên xác thực",
+  publicKeyFingerprint: "Dấu vân tay khóa công khai",
+  deviceStatus: "Trạng thái thiết bị",
+  revokedAt: "Thu hồi lúc",
+  signedTimestamp: "Ký lúc",
+  selfRevoked: "Tự thu hồi"
+};
 
 function AuditMetadataDialog({ metadata }: { metadata: DeviceAuditLog["metadata"] }) {
   const [open, setOpen] = useState(false);
@@ -144,9 +159,17 @@ function AuditMetadataDialog({ metadata }: { metadata: DeviceAuditLog["metadata"
         <dl className="flex flex-col gap-3">
           {entries.map(([key, value]) => (
             <div key={key} className="flex flex-col gap-1">
-              <dt className="text-muted-foreground text-xs">{key}</dt>
-              <dd>
-                <UuidChip value={String(value)} className="max-w-full" />
+              <dt className="text-muted-foreground text-xs">{AUDIT_METADATA_LABELS[key] ?? key}</dt>
+              <dd className="min-w-0 text-sm">
+                {typeof value === "string" && deviceIdSchema.safeParse(value).success ? (
+                  <UuidChip value={value} />
+                ) : typeof value === "object" ? (
+                  <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all text-xs">
+                    {JSON.stringify(value, null, 2)}
+                  </pre>
+                ) : (
+                  <span className="break-all">{typeof value === "boolean" ? (value ? "Có" : "Không") : String(value)}</span>
+                )}
               </dd>
             </div>
           ))}
@@ -393,6 +416,8 @@ function UnlockRequestDialog({
 export function DeviceAuditLogs() {
   const table = useDataTableState();
   const [deviceIdFilter, setDeviceIdFilter] = useState("");
+  const [userInput, setUserInput] = useState("");
+  const [userSearch, setUserSearch] = useState("");
   const [sort] = table.sorting;
   const sortId = sort?.id;
   const sortBy: AuditSortField = isAuditSortField(sortId) ? sortId : "timestamp";
@@ -405,9 +430,12 @@ export function DeviceAuditLogs() {
       pageSize: table.pagination.pageSize,
       sortBy,
       order: sort && !sort.desc ? "asc" : "desc",
-      deviceId
+      deviceId,
+      userSearch: userSearch || undefined
     })
   );
+  const unsupported = !!userSearch && logs.isSuccess && logs.data.appliedUserSearch !== userSearch;
+  const result = invalidDeviceId || unsupported ? undefined : logs.data;
   const columns: ColumnDef<DeviceAuditLog>[] = [
     {
       accessorKey: "timestamp",
@@ -426,13 +454,13 @@ export function DeviceAuditLogs() {
     {
       accessorKey: "deviceId",
       header: "Thiết bị",
-      cell: ({ row }) => <UuidChip value={row.original.deviceId} />
+      cell: ({ row }) => <UuidChip value={row.original.deviceId} label={`Thiết bị ${shortReference(row.original.deviceId)}`} />
     },
     {
       accessorKey: "userId",
       header: "Người dùng",
       cell: ({ row }) => (
-        <AuditActorCell userId={row.original.userId} performedBy={row.original.performedBy} />
+        <AuditActorCell log={row.original} />
       )
     },
     {
@@ -443,7 +471,11 @@ export function DeviceAuditLogs() {
     {
       id: "actions",
       header: "Hành động",
-      cell: ({ row }) => <RevokeDeviceDialog deviceId={row.original.deviceId} />
+      cell: ({ row }) => {
+        const log = row.original;
+        if (log.event === "REVOKED" || log.event === "SELF_REVOKED") return null;
+        return <RevokeDeviceDialog log={log} />;
+      }
     }
   ];
 
@@ -461,47 +493,86 @@ export function DeviceAuditLogs() {
     <DataTable
       {...table}
       columns={columns}
-      data={invalidDeviceId ? [] : (logs.data?.data ?? [])}
+      data={result?.data ?? []}
       isLoading={logs.isPending}
-      pageCount={invalidDeviceId ? 0 : (logs.data?.meta.totalPages ?? 0)}
-      rowCount={invalidDeviceId ? 0 : (logs.data?.meta.totalCount ?? 0)}
+      pageCount={result?.meta.totalPages ?? 0}
+      rowCount={result?.meta.totalCount ?? 0}
       emptyState={
         <TableEmptyState
           icon={FileClock}
-          title={invalidDeviceId ? "Mã thiết bị chưa hợp lệ" : "Chưa có nhật ký thiết bị"}
+          title={invalidDeviceId ? "Mã thiết bị chưa hợp lệ" : unsupported
+            ? "Cần cập nhật API để lọc theo người dùng"
+            : userSearch || deviceId ? "Không có nhật ký khớp với bộ lọc" : "Chưa có nhật ký thiết bị"}
           description={
             invalidDeviceId
               ? "Nhập đúng mã thiết bị dạng UUID để xem nhật ký tương ứng."
-              : "Hoạt động đăng ký, thu hồi và thay đổi của thiết bị sẽ hiển thị tại đây."
+              : unsupported ? "Xóa bộ lọc người dùng để xem lại nhật ký."
+                : userSearch || deviceId ? "Thử đổi họ tên, mã sinh viên hoặc mã thiết bị."
+                  : "Hoạt động đăng ký, thu hồi và thay đổi của thiết bị sẽ hiển thị tại đây."
           }
         />
       }
       toolbarActions={
-        <div className="w-full sm:w-[280px]">
-          <div className="relative">
-            <ScanSearch className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+        <div className="flex w-full flex-wrap items-start gap-2">
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setUserSearch(userInput.trim());
+              table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+            }}
+          >
             <Input
-              aria-invalid={invalidDeviceId}
-              className="pl-8"
-              aria-label="Lọc theo mã thiết bị"
-              placeholder="Lọc theo mã thiết bị (UUID)…"
-              value={deviceIdFilter}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setDeviceIdFilter(event.target.value);
-                table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
-              }}
+              className="w-full sm:w-56"
+              aria-label="Lọc theo người dùng"
+              placeholder="Họ tên hoặc mã sinh viên…"
+              value={userInput}
+              maxLength={120}
+              onChange={(event) => setUserInput(event.target.value)}
             />
+            <Button type="submit" variant="outline" size="sm">Lọc</Button>
+            {(userInput || userSearch) && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setUserInput("");
+                  setUserSearch("");
+                  table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+                }}
+              >
+                Xóa lọc người dùng
+              </Button>
+            )}
+          </form>
+          <div className="w-full sm:w-[280px]">
+            <div className="relative">
+              <ScanSearch className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+              <Input
+                aria-invalid={invalidDeviceId}
+                className="pl-8"
+                aria-label="Lọc theo mã thiết bị"
+                placeholder="Lọc theo mã thiết bị (UUID)…"
+                value={deviceIdFilter}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  setDeviceIdFilter(event.target.value);
+                  table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+                }}
+              />
+            </div>
+            {invalidDeviceId && (
+              <p className="text-destructive mt-1.5 text-xs">Nhập mã thiết bị UUID hợp lệ.</p>
+            )}
           </div>
-          {invalidDeviceId && (
-            <p className="text-destructive mt-1.5 text-xs">Nhập mã thiết bị UUID hợp lệ.</p>
-          )}
         </div>
       }
     />
   );
 }
 
-function RevokeDeviceDialog({ deviceId }: { deviceId: string }) {
+function RevokeDeviceDialog({ log }: { log: DeviceAuditLog }) {
+  const { deviceId, userId, user } = log;
   const [open, setOpen] = useState(false);
   const revoke = useMutation(revokeDeviceOptions());
 
@@ -520,7 +591,7 @@ function RevokeDeviceDialog({ deviceId }: { deviceId: string }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Xác nhận thu hồi thiết bị</AlertDialogTitle>
           <AlertDialogDescription>
-            Thiết bị <code className="break-all">{deviceId}</code> sẽ bị vô hiệu hóa và không thể
+            Thiết bị {shortReference(deviceId)} của {personLabel(user, userId)} sẽ bị vô hiệu hóa và không thể
             tham gia giao dịch nữa. Hành động này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>

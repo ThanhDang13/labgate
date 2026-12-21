@@ -13,6 +13,7 @@ export const InternalGrantAccessResource = resolver("internal_grant_access")
   .resource<{
     deviceUserId: string;
     deviceStatus: string;
+    userActive: boolean;
     roomStatus: string;
     roomOperatingHoursStart: string | null;
     roomOperatingHoursEnd: string | null;
@@ -43,6 +44,11 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
     if (!device) {
       return null;
     }
+
+    const owner = await this.db.query.users.findFirst({
+      where: eq(schemas.users.id, device.userId),
+      columns: { isActive: true }
+    });
 
     // Load room
     const room = await this.db.query.rooms.findFirst({
@@ -76,6 +82,7 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
     return {
       deviceUserId: device.userId,
       deviceStatus: device.status,
+      userActive: owner?.isActive === true,
       roomStatus: room.status,
       roomOperatingHoursStart: room.operatingHoursStart,
       roomOperatingHoursEnd: room.operatingHoursEnd,

@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { DataTable } from "@labgate/web/components/table/data-table";
 import { useDataTableState } from "@labgate/web/components/table/hooks/use-data-table-state";
+import { PersonLabel } from "@labgate/web/components/management/shared";
+import { matchesDisplaySearch, personLabel } from "@labgate/web/lib/display-identity";
 import { GrantAccessForm } from "@labgate/web/components/grant-access-form";
 import {
   AlertDialog,
@@ -40,9 +42,9 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
   }
 
   const filter = table.columnFilters.find(({ id }) => id === "userId")?.value;
-  const search = typeof filter === "string" ? filter.trim().toLowerCase() : "";
-  const filtered = accesses.data.filter(({ userId, grantedBy }) =>
-    [userId, grantedBy].some((value) => value.toLowerCase().includes(search))
+  const search = typeof filter === "string" ? filter : "";
+  const filtered = accesses.data.filter(({ userId, grantedBy, grantee, grantor }) =>
+    matchesDisplaySearch(search, grantee?.fullname, grantee?.studentId, grantor?.fullname, grantor?.studentId, userId, grantedBy)
   );
   const { pageSize } = table.pagination;
   const pageCount = Math.ceil(filtered.length / pageSize);
@@ -52,12 +54,12 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
     {
       accessorKey: "userId",
       header: "Người dùng",
-      cell: ({ row }) => <code className="text-xs select-all">{row.original.userId}</code>
+      cell: ({ row }) => <PersonLabel person={row.original.grantee} id={row.original.userId} />
     },
     {
       accessorKey: "grantedBy",
       header: "Cấp bởi",
-      cell: ({ row }) => <code className="text-xs select-all">{row.original.grantedBy}</code>
+      cell: ({ row }) => <PersonLabel person={row.original.grantor} id={row.original.grantedBy} />
     },
     {
       accessorKey: "createdAt",
@@ -114,7 +116,7 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
         pagination={{ pageIndex, pageSize }}
         pageCount={pageCount}
         rowCount={filtered.length}
-        searchableColumns={[{ id: "userId", title: "Mã người dùng hoặc người cấp" }]}
+        searchableColumns={[{ id: "userId", title: "Tên, mã sinh viên hoặc người cấp" }]}
       />
       <AlertDialog
         open={Boolean(accessToRevoke)}
@@ -124,7 +126,7 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
           <AlertDialogHeader>
             <AlertDialogTitle>Thu hồi quyền vào phòng?</AlertDialogTitle>
             <AlertDialogDescription>
-              {accessToRevoke && `Thu hồi quyền vào ${roomName} của ${accessToRevoke.userId}?`}
+              {accessToRevoke && `Thu hồi quyền vào ${roomName} của ${personLabel(accessToRevoke.grantee, accessToRevoke.userId)}?`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

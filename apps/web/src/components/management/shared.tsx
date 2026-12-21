@@ -1,5 +1,6 @@
 "use client";
 
+import { personLabel, shortReference, type DisplayPerson } from "@labgate/web/lib/display-identity";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Check, Copy, RotateCw, TriangleAlert } from "lucide-react";
@@ -120,10 +121,11 @@ export function MonoValue({ value, className }: { value: string; className?: str
 }
 
 /** Compact identifier chip: shortened value, full value on hover, click to copy. */
-export function UuidChip({ value, className }: { value: string; className?: string }) {
+export function UuidChip({
+  value, label, className
+}: { value: string; label?: string; className?: string }) {
   const [copied, setCopied] = useState(false);
-  const shortened =
-    value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
+  const shortened = label ?? shortReference(value);
 
   const copy = async () => {
     try {
@@ -158,6 +160,22 @@ export function UuidChip({ value, className }: { value: string; className?: stri
         </>
       )}
     </button>
+  );
+}
+
+export function PersonLabel({
+  person, id
+}: { person?: DisplayPerson | null; id: string }) {
+  const title = personLabel(person, id);
+  const studentId = person?.studentId?.trim();
+  if (!person?.fullname.trim() && !studentId) return <UuidChip value={id} label={title} />;
+  return (
+    <div className="min-w-0">
+      <p className="truncate font-medium" title={title}>{title}</p>
+      {studentId && studentId !== title && (
+        <p className="text-muted-foreground truncate text-xs" title={studentId}>{studentId}</p>
+      )}
+    </div>
   );
 }
 

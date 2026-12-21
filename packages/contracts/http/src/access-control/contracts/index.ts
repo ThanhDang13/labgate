@@ -23,6 +23,7 @@ export * from "./approve-device-unlock-request.contract";
 export * from "./reject-device-unlock-request.contract";
 export * from "./list-my-access-logs.contract";
 export * from "./get-my-access-summary.contract";
+export * from "./get-my-device.contract";
 export * from "./list-access-logs.contract";
 export * from "./list-device-audit-logs.contract";
 export * from "./create-reader.contract";

@@ -8,6 +8,7 @@ export type ListReadersQueryResult = {
   id: string;
   publicKey: string;
   roomId: string;
+  room: { name: string; building: string; floor: number } | null;
   status: string;
   description: string | null;
   createdAt: string;

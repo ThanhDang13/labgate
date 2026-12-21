@@ -30,3 +30,12 @@ export function rule<const RuleName extends Name>(name: RuleName): RuleBuilder<n
 
   return new RuleBuilder<never, never>(name);
 }
+
+/** Attach a diagnostic code to a whole condition without changing its decision. */
+export function withReasonCode<Subject, Resource>(
+  reasonCode: Name,
+  node: RuleNode<Subject, Resource>
+): RuleNode<Subject, Resource> {
+  assertName(reasonCode, (value) => `Invalid denial reason code "${value}"`);
+  return Object.freeze({ tree: Object.freeze({ ...node.tree, reasonCode }) });
+}

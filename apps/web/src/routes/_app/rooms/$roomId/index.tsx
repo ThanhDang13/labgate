@@ -50,32 +50,34 @@ function Overview() {
           </Card>
         ))}
       </div>
-      <Card className="border-border/70 shadow-sm">
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="size-4" />
-            Thay đổi trạng thái vận hành của phòng
-          </p>
-          {admin && (
-            <div className="flex flex-wrap items-center gap-3">
-              <RoomStatus room={current} />
-              <Button variant="outline" onClick={() => setEditing(true)}>
-                Chỉnh sửa phòng
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent
-          className="max-h-[calc(100svh-2rem)] overflow-hidden p-0 sm:max-w-2xl"
-          showCloseButton={false}
-        >
-          <ScrollArea className="max-h-[calc(100svh-2rem)]">
-            <RoomEditor room={current} onClose={() => setEditing(false)} />
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
+      {admin && (
+        <>
+          <Card className="border-border/70 shadow-sm">
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="size-4" />
+                Thay đổi trạng thái vận hành của phòng
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <RoomStatus room={current} />
+                <Button variant="outline" onClick={() => setEditing(true)}>
+                  Chỉnh sửa phòng
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Dialog open={editing} onOpenChange={setEditing}>
+            <DialogContent
+              className="max-h-[calc(100svh-2rem)] overflow-hidden p-0 sm:max-w-2xl"
+              showCloseButton={false}
+            >
+              <ScrollArea className="max-h-[calc(100svh-2rem)]">
+                <RoomEditor room={current} onClose={() => setEditing(false)} />
+              </ScrollArea>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }

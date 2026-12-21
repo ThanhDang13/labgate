@@ -6,9 +6,9 @@ import {
   type DrizzleDatabase
 } from "@labgate/api/integrations/database/database.config";
 import * as schemas from "@labgate/runtime-drizzle/schemas";
-import { eq, and, or, sql } from "drizzle-orm";
+import { eq, and, inArray, or, sql } from "drizzle-orm";
 import { ListRoomsQuery } from "@labgate/api/modules/access-control/application/queries/list-rooms.query";
-import { ROOM_STATUS } from "@labgate/shared";
+import { ROOM_STATUS, ROLES } from "@labgate/shared";
 
 @QueryHandler(ListRoomsQuery)
 @Injectable()
@@ -16,7 +16,7 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
   constructor(@Database(primaryDatabase) private readonly db: DrizzleDatabase) {}
 
   async execute(query: ListRoomsQuery) {
-    const { pageIndex, pageSize, sortBy, order, userId } = query.payload;
+    const { pageIndex, pageSize, sortBy, order, userId, userRoles } = query.payload;
     const offset = pageIndex * pageSize;
 
     const sortColumn =
@@ -28,7 +28,6 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
 
     const orderFn = order === "asc" ? sql`asc` : sql`desc`;
 
-    // Students see: active rooms that either don't require explicit access OR they have explicit access to
     const roomAccessSubquery = this.db
       .select({ roomId: schemas.roomAccess.roomId })
       .from(schemas.roomAccess)
@@ -43,6 +42,27 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
         )
       );
 
+    const managedRoomIds = userRoles.includes(ROLES.INSTRUCTOR)
+      ? this.db
+          .select({ roomId: schemas.roomManagers.roomId })
+          .from(schemas.roomManagers)
+          .where(eq(schemas.roomManagers.instructorId, userId))
+      : undefined;
+
+    const managedByMe = managedRoomIds ? inArray(schemas.rooms.id, managedRoomIds) : undefined;
+
+    const accessibleRoom = or(
+      and(
+        eq(schemas.rooms.status, ROOM_STATUS.ACTIVE),
+        or(
+          eq(schemas.rooms.requiresExplicitAccess, false),
+          inArray(schemas.rooms.id, roomAccessSubquery)
+        )
+      ),
+      // Management assignments stay visible regardless of room status.
+      managedByMe
+    );
+
     const rooms = await this.db
       .select({
         id: schemas.rooms.id,
@@ -50,20 +70,13 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
         building: schemas.rooms.building,
         floor: schemas.rooms.floor,
         status: schemas.rooms.status,
+        managedByMe: managedByMe ? sql<boolean>`${managedByMe}` : sql<boolean>`false`,
         requiresExplicitAccess: schemas.rooms.requiresExplicitAccess,
         operatingHoursStart: schemas.rooms.operatingHoursStart,
         operatingHoursEnd: schemas.rooms.operatingHoursEnd
       })
       .from(schemas.rooms)
-      .where(
-        and(
-          eq(schemas.rooms.status, ROOM_STATUS.ACTIVE),
-          or(
-            eq(schemas.rooms.requiresExplicitAccess, false),
-            sql`${schemas.rooms.id} IN ${roomAccessSubquery}`
-          )
-        )
-      )
+      .where(accessibleRoom)
       .orderBy(sql`${sortColumn} ${orderFn}`)
       .limit(pageSize)
       .offset(offset);
@@ -71,15 +84,7 @@ export class ListRoomsHandler implements IQueryHandler<ListRoomsQuery> {
     const [countResult] = await this.db
       .select({ count: sql<number>`count(*)` })
       .from(schemas.rooms)
-      .where(
-        and(
-          eq(schemas.rooms.status, ROOM_STATUS.ACTIVE),
-          or(
-            eq(schemas.rooms.requiresExplicitAccess, false),
-            sql`${schemas.rooms.id} IN ${roomAccessSubquery}`
-          )
-        )
-      );
+      .where(accessibleRoom);
 
     const totalCount = Number(countResult.count);
     const totalPages = Math.ceil(totalCount / pageSize);

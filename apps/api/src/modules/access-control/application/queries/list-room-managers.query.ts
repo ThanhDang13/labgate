@@ -1,3 +1,4 @@
+import type { DisplayPerson } from "@labgate/contracts-http/access-control";
 import { Query } from "@nestjs/cqrs";
 
 export type ListRoomManagersQueryPayload = {
@@ -9,6 +10,7 @@ export type ListRoomManagersQueryResult = {
   instructorId: string;
   roomId: string;
   assignedBy: string;
+  instructor: DisplayPerson | null;
   createdAt: string;
 }[];
 

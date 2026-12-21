@@ -37,7 +37,8 @@ import {
 } from "@labgate/api/modules/access-control/application/errors";
 import { INVALID_SIGNATURE } from "@labgate/api/modules/access-control/domain/errors";
 import { AccessLog } from "@labgate/api/modules/access-control/domain/entities/access-log";
-import { resolveAccessDenialCode } from "@labgate/api/modules/access-control/application/policies/access-denial-codes";
+import { resolveAccessDenial } from "@labgate/api/modules/access-control/application/policies/access-denial-codes";
+import { READER_POLICY_DENIED } from "@labgate/api/modules/access-control/infrastructure/logs/reader-policy-denied.log";
 import { ACCESS_DECISION } from "@labgate/shared";
 import { Database } from "@yasa/nest-drizzle";
 import { eq } from "drizzle-orm";
@@ -171,18 +172,23 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
         session.markAsUsed();
         await this.sessionRepository.save(session);
 
+        const denial = resolveAccessDenial(error.params.reasonCode);
         const deniedLog = AccessLog.create({
           deviceId: device.id,
           userId: UserId.rehydrate(userRow.id),
           roomId: RoomId.rehydrate(roomId),
           decision: ACCESS_DECISION.DENIED,
-          reason: `Policy denied: ${error.params.policyName} - ${error.params.reason} - Failed rules: ${error.params.failedRules.join(", ")}`,
-          // Stable machine-readable denial code (curated mapping with explicit precedence;
-          // null when no known rule matches, e.g. synthetic not(...) names)
-          reasonCode: resolveAccessDenialCode(error.params.failedRules)
+          ...denial
         });
 
         await this.accessLogRepository.save(deniedLog);
+        READER_POLICY_DENIED.log({
+          accessLogId: deniedLog.id.toString(),
+          policyName: error.params.policyName,
+          policyReason: error.params.reason,
+          failedRules: error.params.failedRules,
+          reasonCode: denial.reasonCode
+        });
 
         // Return denial response instead of throwing
         return {

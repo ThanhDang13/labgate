@@ -17,7 +17,11 @@ import type {
   RuleTree
 } from "./types";
 
-type RuleResult = { readonly allowed: boolean; readonly failedRules: readonly string[] };
+type RuleResult = {
+  readonly allowed: boolean;
+  readonly failedRules: readonly string[];
+  readonly reasonCode?: RuleTree["reasonCode"];
+};
 type SubjectBindingMap = ReadonlyMap<AnySubjectResolverToken, SubjectResolverBinding>;
 type ResourceBindingMap = ReadonlyMap<AnyResourceResolverToken, ResourceResolverBinding>;
 
@@ -36,12 +40,24 @@ const describeTree = (tree: RuleTree): string => {
 const EMPTY_FAILED: readonly string[] = Object.freeze([]);
 const ALLOWED_RESULT: RuleResult = Object.freeze({ allowed: true, failedRules: EMPTY_FAILED });
 
-const evaluateTree = (
+function evaluateTree(
   tree: RuleTree,
   subject: object,
   resource: object | undefined,
   context?: CallContext
-): RuleResult => {
+): RuleResult {
+  const result = evaluateCondition(tree, subject, resource, context);
+  return !result.allowed && tree.reasonCode !== undefined
+    ? { ...result, reasonCode: tree.reasonCode }
+    : result;
+}
+
+function evaluateCondition(
+  tree: RuleTree,
+  subject: object,
+  resource: object | undefined,
+  context?: CallContext
+): RuleResult {
   switch (tree.kind) {
     case "leaf": {
       return tree.check({ subject, resource, context })
@@ -50,30 +66,36 @@ const evaluateTree = (
     }
     case "and": {
       let failed: string[] | null = null;
+      let reasonCode: RuleResult["reasonCode"];
       for (let i = 0; i < tree.children.length; i++) {
         const res = evaluateTree(tree.children[i], subject, resource, context);
         if (!res.allowed) {
           if (failed === null) failed = [];
+          reasonCode ??= res.reasonCode;
           for (let j = 0; j < res.failedRules.length; j++) {
             failed.push(res.failedRules[j]);
           }
         }
       }
-      return failed === null ? ALLOWED_RESULT : { allowed: false, failedRules: failed };
+      return failed === null ? ALLOWED_RESULT : { allowed: false, failedRules: failed, reasonCode };
     }
     case "or": {
       let failed: string[] | null = null;
+      let reasonCode: RuleResult["reasonCode"];
       for (let i = 0; i < tree.children.length; i++) {
         const res = evaluateTree(tree.children[i], subject, resource, context);
         if (res.allowed) {
           return ALLOWED_RESULT;
         }
         if (failed === null) failed = [];
+        // A branch-specific reason is not a reason for the whole OR unless
+        // every branch reports the same code. Explicit group metadata can override it.
+        reasonCode = i === 0 || reasonCode === res.reasonCode ? res.reasonCode : undefined;
         for (let j = 0; j < res.failedRules.length; j++) {
           failed.push(res.failedRules[j]);
         }
       }
-      return { allowed: false, failedRules: failed ?? EMPTY_FAILED };
+      return { allowed: false, failedRules: failed ?? EMPTY_FAILED, reasonCode };
     }
     case "not": {
       const res = evaluateTree(tree.child, subject, resource, context);
@@ -82,7 +104,7 @@ const evaluateTree = (
         : ALLOWED_RESULT;
     }
   }
-};
+}
 
 const createBindingMap = <
   Token extends { readonly name: string },
@@ -277,7 +299,12 @@ export class PolicyRuntimeBuilder {
       );
       return result.allowed
         ? { effect: "allow", resource }
-        : { effect: "deny", reason: "rule_failed", failedRules: result.failedRules };
+        : {
+            effect: "deny",
+            reason: "rule_failed",
+            failedRules: result.failedRules,
+            ...(result.reasonCode === undefined ? {} : { reasonCode: result.reasonCode })
+          };
     };
 
     return {
@@ -295,7 +322,8 @@ export class PolicyRuntimeBuilder {
           throw POLICY_DENIED.create({
             policyName: policy.name,
             reason: decision.reason,
-            failedRules: [...decision.failedRules]
+            failedRules: [...decision.failedRules],
+            ...(decision.reasonCode === undefined ? {} : { reasonCode: decision.reasonCode })
           });
         }
       },

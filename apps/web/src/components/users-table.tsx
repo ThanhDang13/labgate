@@ -4,8 +4,10 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { listUsersContract } from "@labgate/contracts-http/identity";
 import type { InferResponse } from "@yasa/dsl-http";
 import { z } from "zod";
+import { toast } from "sonner";
 import {
   BookUser,
+  Copy,
   GraduationCap,
   KeyRound,
   Lock,
@@ -193,11 +195,6 @@ const columns: ColumnDef<User>[] = [
         label={row.original.isActive ? "Hoạt động" : "Tạm ngưng"}
       />
     )
-  },
-  {
-    accessorKey: "id",
-    header: "Mã người dùng",
-    cell: ({ row }) => <MonoValue value={row.original.id} className="max-w-[170px]" />
   },
   {
     id: "actions",
@@ -556,6 +553,15 @@ function UserActions({ user }: { user: User }) {
         <DropdownMenuSeparator />
         <EditUserDialog user={user} />
         <ResetUserPasswordDialog user={user} />
+        <DropdownMenuItem
+          onSelect={() => {
+            void navigator.clipboard.writeText(user.id)
+              .then(() => toast.success("Đã sao chép mã người dùng"))
+              .catch(() => toast.error("Không thể sao chép mã người dùng"));
+          }}
+        >
+          <Copy /> Sao chép mã người dùng
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DeleteUserDialog user={user} />
       </DropdownMenuContent>

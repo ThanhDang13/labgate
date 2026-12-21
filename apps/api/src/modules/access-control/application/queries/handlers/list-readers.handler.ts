@@ -20,20 +20,18 @@ export class ListReadersHandler implements IQueryHandler<ListReadersQuery> {
   async execute(query: ListReadersQuery) {
     const { roomId } = query.payload;
 
-    const readers = roomId
-      ? await this.db.query.readers.findMany({
-          where: eq(schemas.readers.roomId, roomId)
-        })
-      : await this.db.query.readers.findMany();
-
-    return readers.map((reader) => ({
-      id: reader.id,
-      publicKey: reader.publicKey,
-      roomId: reader.roomId,
-      status: reader.status,
-      description: reader.description,
-      createdAt: reader.createdAt,
-      updatedAt: reader.updatedAt
-    }));
+    return this.db.select({
+      id: schemas.readers.id,
+      publicKey: schemas.readers.publicKey,
+      roomId: schemas.readers.roomId,
+      room: { name: schemas.rooms.name, building: schemas.rooms.building, floor: schemas.rooms.floor },
+      status: schemas.readers.status,
+      description: schemas.readers.description,
+      createdAt: schemas.readers.createdAt,
+      updatedAt: schemas.readers.updatedAt
+    })
+      .from(schemas.readers)
+      .leftJoin(schemas.rooms, eq(schemas.rooms.id, schemas.readers.roomId))
+      .where(roomId ? eq(schemas.readers.roomId, roomId) : undefined);
   }
 }

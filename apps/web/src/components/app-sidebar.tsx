@@ -62,13 +62,13 @@ export function AppSidebar({ admin }: { admin: boolean }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-sidebar-border border-b px-3 py-4">
+      <SidebarHeader className="border-sidebar-border border-b px-3 py-4 group-data-[collapsible=icon]:px-2">
         <SidebarMenuButton asChild size="lg">
           <Link to="/" onClick={() => setOpenMobile(false)}>
             <span className="bg-primary text-primary-foreground grid size-8 shrink-0 place-items-center rounded-lg shadow-sm">
               <FlaskConical className="size-4" />
             </span>
-            <span className="text-base font-semibold tracking-tight">LabGate</span>
+            <span className="text-base font-semibold tracking-tight group-data-[collapsible=icon]:sr-only">LabGate</span>
           </Link>
         </SidebarMenuButton>
       </SidebarHeader>
@@ -77,7 +77,7 @@ export function AppSidebar({ admin }: { admin: boolean }) {
           const visibleDestinations = destinations.filter(({ adminOnly }) => admin || !adminOnly);
           if (!visibleDestinations.length) return null;
           return (
-            <SidebarGroup key={groupName} className="py-2">
+            <SidebarGroup key={groupName} className="py-2 group-data-[collapsible=icon]:px-0">
               <SidebarGroupLabel className="px-2 text-[11px] font-semibold tracking-wider uppercase">
                 {groupName}
               </SidebarGroupLabel>
@@ -91,7 +91,7 @@ export function AppSidebar({ admin }: { admin: boolean }) {
                     >
                       <Link to={to} onClick={() => setOpenMobile(false)}>
                         <Icon />
-                        <span>{name}</span>
+                        <span className="group-data-[collapsible=icon]:sr-only">{name}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -110,7 +110,7 @@ export function AppSidebar({ admin }: { admin: boolean }) {
           }
         >
           <LogOut />
-          <span>Đăng xuất</span>
+          <span className="group-data-[collapsible=icon]:sr-only">Đăng xuất</span>
         </SidebarMenuButton>
       </SidebarFooter>
     </Sidebar>

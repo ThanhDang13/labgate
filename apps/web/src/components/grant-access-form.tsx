@@ -18,12 +18,24 @@ const MAX_IDENTIFIERS = 100;
 // Leave headroom under the API's 100 requests per minute limit.
 const GRANT_SPACING_MS = 650;
 const HOUR = 60 * 60 * 1000;
-const durations = { never: null, "1h": HOUR, "24h": 24 * HOUR, "7d": 168 * HOUR };
+const DAY = 24 * HOUR;
+const durations = {
+  never: null,
+  "1h": HOUR,
+  "24h": DAY,
+  "7d": 7 * DAY,
+  "14d": 14 * DAY,
+  "30d": 30 * DAY,
+  "90d": 90 * DAY
+};
 const expiryOptions = [
   { label: "Không hết hạn", value: "never" },
   { label: "1 giờ", value: "1h" },
   { label: "24 giờ", value: "24h" },
-  { label: "7 ngày", value: "7d" }
+  { label: "7 ngày", value: "7d" },
+  { label: "14 ngày", value: "14d" },
+  { label: "30 ngày", value: "30d" },
+  { label: "90 ngày", value: "90d" }
 ];
 
 type Candidate = InferResponse<typeof lookupRoomAccessCandidatesContract>[number];
@@ -46,7 +58,7 @@ const schema = z.object({
     const count = parseIdentifiers(value).length;
     return count > 0 && count <= MAX_IDENTIFIERS;
   }, `Nhập từ 1 đến ${MAX_IDENTIFIERS} mã sinh viên hoặc email.`),
-  expiry: z.enum(["never", "1h", "24h", "7d"])
+  expiry: z.enum(["never", "1h", "24h", "7d", "14d", "30d", "90d"])
 });
 const defaults: z.infer<typeof schema> = { identifiers: "", expiry: "24h" };
 

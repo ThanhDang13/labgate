@@ -1,5 +1,6 @@
 "use client";
 
+import { shortReference } from "@labgate/web/lib/display-identity";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -41,7 +42,7 @@ import { DataTable } from "@labgate/web/components/table/data-table";
 import { useDataTableState } from "@labgate/web/components/table/hooks/use-data-table-state";
 import {
   IconChip,
-  MonoValue,
+  UuidChip,
   StatusBadge,
   TableEmptyState,
   TableErrorState,
@@ -103,21 +104,28 @@ export function Readers() {
   const columns: ColumnDef<Reader>[] = [
     {
       accessorKey: "publicKey",
-      header: "Khóa công khai",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-3">
-          <IconChip icon={Nfc} />
-          <MonoValue value={row.original.publicKey} className="max-w-[220px]" />
-        </div>
-      )
+      header: "Đầu đọc",
+      cell: ({ row }) => {
+        const reader = row.original;
+        const label = reader.description?.trim() || `Đầu đọc ${shortReference(reader.id)}`;
+        return (
+          <div className="flex items-center gap-3">
+            <IconChip icon={Nfc} />
+            <div className="min-w-0">
+              <p className="truncate font-medium" title={label}>{label}</p>
+              <UuidChip value={reader.publicKey} label="Khóa công khai" />
+            </div>
+          </div>
+        );
+      }
     },
     {
       accessorKey: "roomId",
       header: "Phòng",
       cell: ({ row }) => {
-        const room = rooms.data?.data.find((item) => item.id === row.original.roomId);
+        const room = row.original.room ?? rooms.data?.data.find((item) => item.id === row.original.roomId);
         if (!room) {
-          return <MonoValue value={row.original.roomId} className="max-w-[160px]" />;
+          return <UuidChip value={row.original.roomId} label={`Phòng ${shortReference(row.original.roomId)}`} />;
         }
         return (
           <div className="flex items-center gap-3">
@@ -131,18 +139,6 @@ export function Readers() {
           </div>
         );
       }
-    },
-    {
-      accessorKey: "description",
-      header: "Mô tả",
-      cell: ({ row }) =>
-        row.original.description ? (
-          <p className="max-w-[240px] truncate" title={row.original.description}>
-            {row.original.description}
-          </p>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )
     },
     {
       accessorKey: "status",
@@ -267,7 +263,7 @@ function CreateReaderDialog() {
           Thêm đầu đọc
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Thêm đầu đọc mới</DialogTitle>
           <DialogDescription>
@@ -287,6 +283,7 @@ function CreateReaderDialog() {
                 <field.Textarea
                   label="Khóa công khai"
                   placeholder="Dán khóa công khai của thiết bị…"
+                  className="field-sizing-fixed min-w-0 resize-y wrap-anywhere"
                   rows={4}
                 />
               )}

@@ -5,11 +5,11 @@ import { FormControlProps } from "@labgate/web/components/form/types";
 import { Prettify } from "@labgate/web/lib/types";
 
 type FormTextareaControlProps = Prettify<
-  FormControlProps & { placeholder?: string; rows?: number; disabled?: boolean }
+  FormControlProps & { placeholder?: string; rows?: number; disabled?: boolean; className?: string }
 >;
 
 export function FormTextarea(props: FormTextareaControlProps) {
-  const { placeholder, rows, disabled, ...formBaseProps } = props;
+  const { placeholder, rows, disabled, className, ...formBaseProps } = props;
   const { field, isInvalid } = useFieldError<string>(props.errorStrategy);
 
   return (
@@ -22,6 +22,7 @@ export function FormTextarea(props: FormTextareaControlProps) {
         onChange={(e) => field.handleChange(e.target.value)}
         aria-invalid={isInvalid}
         placeholder={placeholder}
+        className={className}
         rows={rows}
         disabled={disabled}
       />
