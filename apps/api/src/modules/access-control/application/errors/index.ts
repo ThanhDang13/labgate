@@ -24,6 +24,12 @@ export const SESSION_EXPIRED = error()
   .message("Access session expired")
   .build();
 
+export const INVALID_PAYLOAD = error()
+  .code("device.access.invalid_payload")
+  .category("auth")
+  .message("Invalid payload")
+  .build();
+
 export const ROOM_NOT_ACCESSIBLE = error()
   .code("device.access.room_not_accessible")
   .category("forbidden")

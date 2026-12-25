@@ -33,7 +33,8 @@ import {
 import {
   READER_NOT_FOUND,
   DEVICE_NOT_FOUND,
-  SESSION_EXPIRED
+  SESSION_EXPIRED,
+  INVALID_PAYLOAD
 } from "@labgate/api/modules/access-control/application/errors";
 import { INVALID_SIGNATURE } from "@labgate/api/modules/access-control/domain/errors";
 import { AccessLog } from "@labgate/api/modules/access-control/domain/entities/access-log";
@@ -116,6 +117,10 @@ export class ReaderGrantAccessHandler implements ICommandHandler<ReaderGrantAcce
     const session = await this.sessionRepository.findById(AccessSessionId.rehydrate(sessionId));
     if (!session || !session.isValid()) {
       throw SESSION_EXPIRED.create();
+    }
+
+    if (!session.roomId.equals(RoomId.rehydrate(roomId))) {
+      throw INVALID_PAYLOAD.create();
     }
 
     // Verify nonce matches
