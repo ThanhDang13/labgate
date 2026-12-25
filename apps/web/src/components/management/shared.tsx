@@ -3,9 +3,9 @@
 import { personLabel, shortReference, type DisplayPerson } from "@labgate/web/lib/display-identity";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Check, Copy, RotateCw, TriangleAlert } from "lucide-react";
-import { Badge } from "@yasa/react-ui/components/ui/badge";
+import { Check, Copy, RotateCw, Search, TriangleAlert } from "lucide-react";
 import { Button } from "@yasa/react-ui/components/ui/button";
+import { Input } from "@yasa/react-ui/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -28,80 +28,89 @@ export interface ToolbarFilterOption {
   value: string;
 }
 
-interface ToolbarFilterSelectProps {
-  icon: LucideIcon;
-  ariaLabel: string;
-  /** Label shown when no value is selected (doubles as the "clear" item). */
-  placeholder: string;
+interface ToolbarFilterProps {
+  label: string;
   value: string;
   onValueChange: (value: string) => void;
   options: ReadonlyArray<ToolbarFilterOption>;
-  className?: string;
 }
 
-export function ToolbarFilterSelect({
-  icon: Icon,
-  ariaLabel,
-  placeholder,
-  value,
-  onValueChange,
-  options,
-  className
-}: ToolbarFilterSelectProps) {
+export function ToolbarFilterSelect({ label, value, onValueChange, options }: ToolbarFilterProps) {
   return (
-    <Select
-      value={value === "" ? FILTER_ALL_VALUE : value}
-      onValueChange={(next) => onValueChange(next === FILTER_ALL_VALUE ? "" : next)}
-    >
-      <SelectTrigger aria-label={ariaLabel} className={cn("h-8 w-[180px]", className)}>
-        <Icon className="text-muted-foreground size-4" />
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent
-        position="popper"
-        align="start"
-        className="w-(--radix-select-trigger-width)"
+    <div className="lg-filter-field">
+      <span aria-hidden="true">{label}:</span>
+      <Select
+        value={value === "" ? FILTER_ALL_VALUE : value}
+        onValueChange={(next) => onValueChange(next === FILTER_ALL_VALUE ? "" : next)}
       >
-        <SelectItem value={FILTER_ALL_VALUE}>{placeholder}</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+        <SelectTrigger aria-label={label} className="w-52">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          position="popper"
+          align="start"
+          className="w-(--radix-select-trigger-width)"
+        >
+          <SelectItem value={FILTER_ALL_VALUE}>Tất cả</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
-type StatusTone = "success" | "warning" | "danger" | "neutral";
+export function ToolbarSegmentedFilter({ label, value, onValueChange, options }: ToolbarFilterProps) {
+  return (
+    <div className="lg-filter-field" role="group" aria-label={label}>
+      <span aria-hidden="true">{label}:</span>
+      {[{ label: "Tất cả", value: "" }, ...options].map((option) => (
+        <Button
+          key={option.value}
+          type="button"
+          variant={value === option.value ? "default" : "outline"}
+          aria-pressed={value === option.value}
+          onClick={() => onValueChange(option.value)}
+        >
+          {option.label}
+        </Button>
+      ))}
+    </div>
+  );
+}
 
-const STATUS_TONES: Record<StatusTone, { variant: "secondary" | "outline" | "destructive"; dot: string }> = {
-  success: { variant: "secondary", dot: "bg-emerald-600 dark:bg-emerald-500" },
-  warning: { variant: "outline", dot: "bg-amber-500" },
-  danger: { variant: "destructive", dot: "bg-destructive" },
-  neutral: { variant: "outline", dot: "bg-muted-foreground/60" }
-};
+export function SearchField({ className, ...props }: React.ComponentProps<typeof Input>) {
+  return (
+    <div className={cn("lg-search", className)}>
+      <Search aria-hidden="true" />
+      <Input {...props} />
+    </div>
+  );
+}
+
+export function PageHeader({
+  title, description, children
+}: { title: string; description?: string; children?: React.ReactNode }) {
+  return (
+    <div className="lg-head">
+      <div className="min-w-0">
+        <h1>{title}</h1>
+        {description ? <p>{description}</p> : null}
+      </div>
+      {children ? <div className="flex flex-wrap items-center gap-3">{children}</div> : null}
+    </div>
+  );
+}
+
+export type StatusTone = "success" | "warning" | "danger" | "neutral";
 
 export function StatusBadge({ label, tone }: { label: string; tone: StatusTone }) {
-  const styles = STATUS_TONES[tone];
-
   return (
-    <Badge variant={styles.variant} className="gap-1.5">
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", styles.dot)} />
+    <span className="lg-status" data-tone={tone}>
       {label}
-    </Badge>
-  );
-}
-
-export function IconChip({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-    >
-      <Icon />
     </span>
   );
 }

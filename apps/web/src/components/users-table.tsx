@@ -6,22 +6,14 @@ import type { InferResponse } from "@yasa/dsl-http";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
-  BookUser,
   Copy,
-  GraduationCap,
   KeyRound,
-  Lock,
-  LockOpen,
   MoreHorizontal,
   Pencil,
-  ShieldCheck,
   Trash2,
   UserPlus,
   Users
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Avatar, AvatarFallback } from "@yasa/react-ui/components/ui/avatar";
-import { Badge } from "@yasa/react-ui/components/ui/badge";
 import { Button } from "@yasa/react-ui/components/ui/button";
 import {
   Dialog,
@@ -59,7 +51,7 @@ import {
   StatusBadge,
   TableEmptyState,
   TableErrorState,
-  ToolbarFilterSelect
+  ToolbarSegmentedFilter
 } from "@labgate/web/components/management/shared";
 import { usersOptions, userMutations } from "@labgate/web/lib/tanstack/options/identity";
 
@@ -74,12 +66,6 @@ const roles = [
 const ROLE_VALUES = ["STUDENT", "INSTRUCTOR", "SUPER_ADMIN"] as const;
 
 const roleOptions = roles.map(({ value, label }) => ({ value, label }));
-
-const roleIcons: Record<(typeof ROLE_VALUES)[number], LucideIcon> = {
-  STUDENT: GraduationCap,
-  INSTRUCTOR: BookUser,
-  SUPER_ADMIN: ShieldCheck
-};
 
 const createUserFormSchema = z.object({
   email: z.string().email("Email không hợp lệ"),
@@ -114,30 +100,17 @@ const resetPasswordFormSchema = z
 
 type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>;
 
-function getInitials(fullname: string) {
-  return fullname
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
-}
-
 const columns: ColumnDef<User>[] = [
   {
     accessorKey: "fullname",
+    meta: { title: "Họ tên" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Họ tên" />,
     cell: ({ row }) => (
-      <div className="flex items-center gap-3 py-1">
-        <Avatar>
-          <AvatarFallback>{getInitials(row.original.fullname)}</AvatarFallback>
-        </Avatar>
-        <div className="max-w-[240px] min-w-0">
-          <p className="truncate font-medium">{row.original.fullname}</p>
-          <p className="text-muted-foreground truncate text-xs" title={row.original.email}>
-            {row.original.email}
-          </p>
-        </div>
+      <div className="max-w-[260px] min-w-0">
+        <p className="truncate font-bold">{row.original.fullname}</p>
+        <p className="text-muted-foreground truncate text-xs" title={row.original.email}>
+          {row.original.email}
+        </p>
       </div>
     )
   },
@@ -154,36 +127,17 @@ const columns: ColumnDef<User>[] = [
   {
     accessorKey: "role",
     header: "Vai trò",
-    cell: ({ row }) => {
-      const role = roles.find(({ value }) => value === row.original.role);
-      const Icon = role ? roleIcons[role.value] : undefined;
-
-      return (
-        <Badge variant="outline" className="gap-1.5 font-normal">
-          {Icon ? <Icon className="text-muted-foreground size-3.5" /> : null}
-          {role?.label ?? row.original.role}
-        </Badge>
-      );
-    }
+    cell: ({ row }) =>
+      roles.find(({ value }) => value === row.original.role)?.label ?? row.original.role
   },
   {
     accessorKey: "canRegisterDevice",
     header: "Đăng ký thiết bị",
     cell: ({ row }) => (
-      <span
-        className={
-          row.original.canRegisterDevice
-            ? "inline-flex items-center gap-1.5"
-            : "text-muted-foreground inline-flex items-center gap-1.5"
-        }
-      >
-        {row.original.canRegisterDevice ? (
-          <LockOpen className="size-3.5" />
-        ) : (
-          <Lock className="size-3.5" />
-        )}
-        {row.original.canRegisterDevice ? "Đang mở" : "Đã khóa"}
-      </span>
+      <StatusBadge
+        tone={row.original.canRegisterDevice ? "success" : "neutral"}
+        label={row.original.canRegisterDevice ? "Đang mở" : "Đã khóa"}
+      />
     )
   },
   {
@@ -198,7 +152,11 @@ const columns: ColumnDef<User>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <UserActions user={row.original} />
+    cell: ({ row }) => (
+      <div className="text-right">
+        <UserActions user={row.original} />
+      </div>
+    )
   }
 ];
 
@@ -231,7 +189,7 @@ export function UsersTable() {
         title={isFiltered ? "Không có người dùng nào khớp bộ lọc" : "Chưa có người dùng nào"}
         description={
           isFiltered
-            ? "Thử chọn vai trò khác hoặc chọn lại “Tất cả vai trò”."
+            ? "Thử chọn vai trò khác hoặc chọn lại “Tất cả”."
             : "Tạo người dùng đầu tiên để bắt đầu quản lý truy cập phòng lab."
         }
       />
@@ -246,27 +204,24 @@ export function UsersTable() {
       pageCount={users.data?.meta.totalPages ?? 0}
       rowCount={users.data?.meta.totalCount ?? 0}
       emptyState={emptyState}
+      noun="người dùng"
+      onRefresh={() => users.refetch()}
       toolbarActions={
-        <>
-          <ToolbarFilterSelect
-            icon={Users}
-            ariaLabel="Vai trò"
-            placeholder="Tất cả vai trò"
-            value={role}
-            options={roleOptions}
-            onValueChange={(next) => {
-              setRole(next);
-              table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
-            }}
-          />
-          <CreateUserDialog />
-        </>
+        <ToolbarSegmentedFilter
+          label="Vai trò"
+          value={role}
+          options={roleOptions}
+          onValueChange={(next) => {
+            setRole(next);
+            table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+          }}
+        />
       }
     />
   );
 }
 
-function CreateUserDialog() {
+export function CreateUserDialog() {
   const [open, setOpen] = useState(false);
   const create = useMutation(userMutations.create());
 
@@ -301,7 +256,7 @@ function CreateUserDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button variant="outline" className="lg-accent">
           <UserPlus className="size-4" />
           Tạo người dùng
         </Button>
@@ -543,7 +498,7 @@ function UserActions({ user }: { user: User }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8">
+        <Button variant="outline" size="icon" className="size-8">
           <span className="sr-only">Mở menu</span>
           <MoreHorizontal className="size-4" />
         </Button>

@@ -4,6 +4,8 @@
 @source "../../../../packages/react/ui/src";
 
 @import "@yasa/react-ui/styles/globals.css";
+@import "./auth.css";
+@import "./console.css";
 
 @theme inline {
   --font-sans: "Outfit", sans-serif;

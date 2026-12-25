@@ -1,22 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { LucideIcon } from "lucide-react";
 import { z } from "zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
-import {
-  Ban,
-  CheckCircle2,
-  FileClock,
-  KeyRound,
-  Maximize2,
-  ScanSearch,
-  Smartphone,
-  Undo2,
-  UserX
-} from "lucide-react";
+import { Ban, CheckCircle2, FileClock, Maximize2 } from "lucide-react";
 import type { InferResponse } from "@yasa/dsl-http";
 import type {
   listDeviceAuditLogsContract,
@@ -24,8 +13,6 @@ import type {
 } from "@labgate/contracts-http/access-control";
 import { Button } from "@yasa/react-ui/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@yasa/react-ui/components/ui/dialog";
-import { Badge } from "@yasa/react-ui/components/ui/badge";
-import { Input } from "@yasa/react-ui/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,10 +25,12 @@ import {
 } from "@yasa/react-ui/components/ui/alert-dialog";
 import {
   PersonLabel,
+  SearchField,
   StatusBadge,
+  type StatusTone,
   TableEmptyState,
   TableErrorState,
-  ToolbarFilterSelect,
+  ToolbarSegmentedFilter,
   UuidChip
 } from "@labgate/web/components/management/shared";
 import { personLabel, shortReference } from "@labgate/web/lib/display-identity";
@@ -73,7 +62,6 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusFilters = [
-  { label: "Tất cả trạng thái", value: "" },
   { label: "Đang chờ duyệt", value: UNLOCK_REQUEST_STATUS.PENDING },
   { label: "Đã duyệt", value: UNLOCK_REQUEST_STATUS.APPROVED },
   { label: "Đã từ chối", value: UNLOCK_REQUEST_STATUS.REJECTED }
@@ -81,33 +69,15 @@ const statusFilters = [
 
 const deviceIdSchema = z.uuid();
 
-const AUDIT_EVENT_PRESENTATION: Record<
-  string,
-  { label: string; icon: LucideIcon; tone: "success" | "danger" | "warning" | "neutral" }
-> = {
-  REGISTERED: { label: "Đăng ký thiết bị", icon: Smartphone, tone: "success" },
-  REVOKED: { label: "Thu hồi thiết bị", icon: UserX, tone: "danger" },
-  SELF_REVOKED: { label: "Tự thu hồi", icon: Undo2, tone: "warning" }
+const AUDIT_EVENT_PRESENTATION: Record<string, { label: string; tone: StatusTone }> = {
+  REGISTERED: { label: "Đăng ký thiết bị", tone: "success" },
+  REVOKED: { label: "Thu hồi thiết bị", tone: "danger" },
+  SELF_REVOKED: { label: "Tự thu hồi", tone: "warning" }
 };
 
 function AuditEventBadge({ event }: { event: string }) {
-  const presentation = AUDIT_EVENT_PRESENTATION[event];
-  if (!presentation) {
-    return <Badge variant="outline" className="gap-1.5 font-normal">{event}</Badge>;
-  }
-  const { label, icon: Icon, tone } = presentation;
-  const toneClass = {
-    success: "border-transparent bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
-    danger: "border-transparent bg-destructive/10 text-destructive",
-    warning: "border-transparent bg-amber-500/10 text-amber-700 dark:text-amber-400",
-    neutral: ""
-  }[tone];
-  return (
-    <Badge variant="outline" className={"gap-1.5 font-normal " + toneClass}>
-      <Icon className="size-3.5" aria-hidden="true" />
-      {label}
-    </Badge>
-  );
+  const { label, tone } = AUDIT_EVENT_PRESENTATION[event] ?? { label: event, tone: "neutral" };
+  return <StatusBadge label={label} tone={tone} />;
 }
 
 function AuditActorCell({ log }: { log: DeviceAuditLog }) {
@@ -209,16 +179,11 @@ function ReasonPreviewDialog({
 }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 gap-1.5 px-2 text-xs"
-          aria-label={`Xem lý do của ${userFullname}`}
-        >
-          <Maximize2 className="size-3.5" />
-          Xem
-        </Button>
+      <DialogTrigger
+        className="hover:text-primary line-clamp-2 max-w-[320px] cursor-pointer text-left"
+        aria-label={`Xem lý do của ${userFullname}`}
+      >
+        {reason}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
@@ -228,26 +193,6 @@ function ReasonPreviewDialog({
         <p className="text-sm break-words whitespace-pre-line">{reason}</p>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function UserInitials({ fullname, email }: { fullname: string; email: string }) {
-  const initials = fullname
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-  return (
-    <div className="flex items-center gap-2 py-1">
-      <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold">
-        {initials || "?"}
-      </span>
-      <div className="min-w-0">
-        <p className="truncate font-medium">{fullname}</p>
-        <p className="text-muted-foreground truncate text-xs">{email}</p>
-      </div>
-    </div>
   );
 }
 
@@ -265,11 +210,36 @@ export function DeviceUnlockRequests() {
 
   const columns: ColumnDef<DeviceUnlockRequest>[] = [
     {
-      accessorKey: "userFullname",
-      header: "Người dùng",
+      accessorKey: "requestedAt",
+      header: "Thời gian",
       cell: ({ row }) => (
-        <UserInitials fullname={row.original.userFullname} email={row.original.userEmail} />
+        <span className="tabular-nums">{formatDateTime(row.original.requestedAt)}</span>
       )
+    },
+    {
+      accessorKey: "userFullname",
+      header: "Người yêu cầu",
+      cell: ({ row }) => (
+        <div className="min-w-0">
+          <p className="truncate font-medium">{row.original.userFullname}</p>
+          <p className="text-muted-foreground truncate text-xs">{row.original.userEmail}</p>
+        </div>
+      )
+    },
+    {
+      accessorKey: "reason",
+      header: "Lý do",
+      cell: ({ row }) =>
+        row.original.reason ? (
+          <div className="whitespace-normal">
+            <ReasonPreviewDialog
+              reason={row.original.reason}
+              userFullname={row.original.userFullname}
+            />
+          </div>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )
     },
     {
       accessorKey: "status",
@@ -277,57 +247,24 @@ export function DeviceUnlockRequests() {
       cell: ({ row }) => <RequestStatusBadge status={row.original.status} />
     },
     {
-      accessorKey: "reason",
-      header: "Lý do",
-      cell: ({ row }) =>
-        row.original.reason ? (
-          <span className="block max-w-[280px] truncate" title={row.original.reason}>
-            {row.original.reason}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )
-    },
-    {
-      accessorKey: "requestedAt",
-      header: "Yêu cầu lúc",
-      cell: ({ row }) => (
-        <span className="text-muted-foreground tabular-nums">
-          {formatDateTime(row.original.requestedAt)}
-        </span>
-      )
-    },
-    {
       accessorKey: "resolvedAt",
       header: "Xử lý lúc",
       cell: ({ row }) =>
         row.original.resolvedAt ? (
-          <span className="text-muted-foreground tabular-nums">
-            {formatDateTime(row.original.resolvedAt)}
-          </span>
+          <span className="tabular-nums">{formatDateTime(row.original.resolvedAt)}</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )
     },
     {
       id: "actions",
-      header: "Hành động",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-2">
-          {row.original.reason && (
-            <ReasonPreviewDialog
-              reason={row.original.reason}
-              userFullname={row.original.userFullname}
-            />
-          )}
-          {row.original.status === UNLOCK_REQUEST_STATUS.PENDING && (
-            <>
-              <UnlockRequestDialog request={row.original} />
-              <UnlockRequestDialog request={row.original} reject />
-            </>
-          )}
-        </div>
-      )
+      cell: ({ row }) =>
+        row.original.status === UNLOCK_REQUEST_STATUS.PENDING && (
+          <div className="flex items-center justify-end gap-2">
+            <UnlockRequestDialog request={row.original} />
+            <UnlockRequestDialog request={row.original} reject />
+          </div>
+        )
     }
   ];
 
@@ -349,13 +286,13 @@ export function DeviceUnlockRequests() {
       isLoading={requests.isPending}
       pageCount={requests.data?.meta.totalPages ?? 0}
       rowCount={requests.data?.meta.totalCount ?? 0}
+      noun="yêu cầu"
+      onRefresh={() => requests.refetch()}
       toolbarActions={
-        <ToolbarFilterSelect
-          icon={KeyRound}
-          ariaLabel="Trạng thái yêu cầu"
-          placeholder="Tất cả trạng thái"
+        <ToolbarSegmentedFilter
+          label="Trạng thái"
           value={status}
-          options={statusFilters.filter(({ value }) => value)}
+          options={statusFilters}
           onValueChange={(value) => {
             setStatus(value);
             table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
@@ -439,6 +376,7 @@ export function DeviceAuditLogs() {
   const columns: ColumnDef<DeviceAuditLog>[] = [
     {
       accessorKey: "timestamp",
+      meta: { title: "Thời điểm" },
       header: ({ column }) => <DataTableColumnHeader column={column} title="Thời điểm" />,
       cell: ({ row }) => (
         <span className="text-muted-foreground tabular-nums">
@@ -448,6 +386,7 @@ export function DeviceAuditLogs() {
     },
     {
       accessorKey: "event",
+      meta: { title: "Sự kiện" },
       header: ({ column }) => <DataTableColumnHeader column={column} title="Sự kiện" />,
       cell: ({ row }) => <AuditEventBadge event={row.original.event} />
     },
@@ -512,60 +451,56 @@ export function DeviceAuditLogs() {
           }
         />
       }
+      onRefresh={() => logs.refetch()}
       toolbarActions={
-        <div className="flex w-full flex-wrap items-start gap-2">
+        <>
           <form
-            className="flex flex-wrap items-center gap-2"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               setUserSearch(userInput.trim());
               table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
             }}
           >
-            <Input
-              className="w-full sm:w-56"
+            <SearchField
               aria-label="Lọc theo người dùng"
               placeholder="Họ tên hoặc mã sinh viên…"
               value={userInput}
               maxLength={120}
               onChange={(event) => setUserInput(event.target.value)}
             />
-            <Button type="submit" variant="outline" size="sm">Lọc</Button>
+            <Button type="submit" variant="outline">Lọc</Button>
             {(userInput || userSearch) && (
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
                 onClick={() => {
                   setUserInput("");
                   setUserSearch("");
                   table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
                 }}
               >
-                Xóa lọc người dùng
+                Xóa lọc
               </Button>
             )}
           </form>
-          <div className="w-full sm:w-[280px]">
-            <div className="relative">
-              <ScanSearch className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-              <Input
-                aria-invalid={invalidDeviceId}
-                className="pl-8"
-                aria-label="Lọc theo mã thiết bị"
-                placeholder="Lọc theo mã thiết bị (UUID)…"
-                value={deviceIdFilter}
-                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                  setDeviceIdFilter(event.target.value);
-                  table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
-                }}
-              />
-            </div>
+          <div className="w-full sm:w-72">
+            <SearchField
+              className="min-w-0"
+              aria-invalid={invalidDeviceId}
+              aria-label="Lọc theo mã thiết bị"
+              placeholder="Mã thiết bị (UUID)…"
+              value={deviceIdFilter}
+              onChange={(event) => {
+                setDeviceIdFilter(event.target.value);
+                table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+              }}
+            />
             {invalidDeviceId && (
               <p className="text-destructive mt-1.5 text-xs">Nhập mã thiết bị UUID hợp lệ.</p>
             )}
           </div>
-        </div>
+        </>
       }
     />
   );

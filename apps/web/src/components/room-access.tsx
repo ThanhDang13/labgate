@@ -22,7 +22,6 @@ import {
 } from "@yasa/react-ui/components/ui/alert-dialog";
 import { Badge } from "@yasa/react-ui/components/ui/badge";
 import { Button } from "@yasa/react-ui/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@yasa/react-ui/components/ui/card";
 import { revokeAccessOptions, roomAccessOptions } from "@labgate/web/lib/tanstack/options/rooms";
 
 type RoomAccessItem = InferResponse<typeof listRoomAccessContract>[number];
@@ -100,15 +99,11 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
   ];
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Cấp quyền vào {roomName}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GrantAccessForm roomId={roomId} grants={accesses.data} />
-        </CardContent>
-      </Card>
+    <>
+      <section className="lg-box lg-section">
+        <h2 className="mb-4">Cấp quyền vào {roomName}</h2>
+        <GrantAccessForm roomId={roomId} grants={accesses.data} />
+      </section>
       <DataTable
         {...table}
         columns={columns}
@@ -117,6 +112,7 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
         pageCount={pageCount}
         rowCount={filtered.length}
         searchableColumns={[{ id: "userId", title: "Tên, mã sinh viên hoặc người cấp" }]}
+        noun="quyền"
       />
       <AlertDialog
         open={Boolean(accessToRevoke)}
@@ -142,6 +138,6 @@ export function RoomAccess({ roomId, roomName }: { roomId: string; roomName: str
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

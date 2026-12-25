@@ -1,18 +1,21 @@
 import { bindNavigator } from "@labgate/web/lib/tanstack/navigation";
 import { getQueryClient } from "@labgate/web/lib/tanstack/query-client";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "@labgate/web/routeTree.gen";
 import { createRouter } from "@tanstack/react-router";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { ThemeProvider } from "@labgate/web/components/theme/theme-provider";
 
 export function getRouter() {
+  const queryClient = getQueryClient();
   const router = createRouter({
     routeTree,
     scrollRestoration: true,
-    context: { queryClient: getQueryClient() },
+    context: { queryClient },
     defaultPreload: "intent",
     defaultStaleTime: Infinity
   });
+
+  setupRouterSsrQueryIntegration({ router, queryClient });
 
   if (typeof window !== "undefined") {
     bindNavigator((to, replace) => {
@@ -24,13 +27,9 @@ export function getRouter() {
 }
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const queryClient = getQueryClient();
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="dark" storageKey="theme">
-        {children}
-      </ThemeProvider>
-    </QueryClientProvider>
+    <ThemeProvider defaultTheme="dark" storageKey="theme">
+      {children}
+    </ThemeProvider>
   );
 }

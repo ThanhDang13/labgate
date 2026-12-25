@@ -8,16 +8,10 @@ import {
   Scripts,
   createRootRouteWithContext
 } from "@tanstack/react-router";
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-  QueryClientProvider
-} from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import Providers from "@labgate/web/router";
 import { Toaster } from "@yasa/react-ui/components/ui/sonner";
-import { prefetchAndDehydrate } from "@labgate/web/lib/tanstack/prefetch";
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -41,22 +35,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       }
     ]
   }),
-  loader: async ({ context }) => {
-    return prefetchAndDehydrate(context.queryClient, []);
-  },
   component: RootComponent
 });
 
 function RootComponent() {
-  const context = Route.useRouteContext();
-
   return (
     <RootDocument>
       <Providers>
-        <HydrationBoundary state={dehydrate(context.queryClient)}>
-          <Outlet />
-          <Toaster />
-        </HydrationBoundary>
+        <Outlet />
+        <Toaster />
         <ReactQueryDevtools initialIsOpen={false} />
       </Providers>
     </RootDocument>

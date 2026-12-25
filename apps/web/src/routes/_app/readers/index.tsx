@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Readers } from "@labgate/web/components/readers";
+import { CreateReaderDialog, Readers } from "@labgate/web/components/readers";
+import { PageHeader } from "@labgate/web/components/management/shared";
 import { requireAdmin } from "@labgate/web/lib/tanstack/require-admin";
 import { readersOptions, equipmentRoomOptions } from "@labgate/web/lib/tanstack/options/equipment";
 
@@ -17,7 +18,9 @@ export const Route = createFileRoute("/_app/readers/")({
 function ReadersPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Đầu đọc</h1>
+      <PageHeader title="Đầu đọc" description="Quản lý các đầu đọc kiểm soát ra vào của hệ thống.">
+        <CreateReaderDialog />
+      </PageHeader>
       <Readers />
     </>
   );

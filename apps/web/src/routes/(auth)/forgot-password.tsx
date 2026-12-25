@@ -2,11 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { useAppForm } from "@labgate/web/components/form/hooks/use-app-form";
-import { AuthLayout } from "@labgate/web/components/auth-layout";
+import { AuthLayout, AuthTitle } from "@labgate/web/components/auth-layout";
 import { Alert, AlertTitle } from "@yasa/react-ui/components/ui/alert";
 import { Button } from "@yasa/react-ui/components/ui/button";
-import { FieldGroup } from "@yasa/react-ui/components/ui/field";
-import { AlertCircle, CircleCheckBig } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { passwordResetMutations } from "@labgate/web/lib/tanstack/options/identity";
 
@@ -37,19 +36,18 @@ function RecoveryForm() {
 
   if (completed) {
     return (
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="bg-primary/10 text-primary flex size-12 items-center justify-center rounded-full">
-          <CircleCheckBig className="size-6" />
+      <div className="lg-form">
+        <div className="lg-body">
+          <AuthTitle>Đã đặt lại mật khẩu</AuthTitle>
+          <p className="lg-text">Bạn có thể đăng nhập lại bằng mật khẩu mới.</p>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold tracking-tight">Đã đặt lại mật khẩu</h1>
-          <p className="text-muted-foreground text-sm text-balance">
-            Bạn có thể đăng nhập lại bằng mật khẩu mới.
-          </p>
+
+        <div className="lg-footer">
+          <span className="lg-hatch" />
+          <Button className="lg-submit" asChild>
+            <Link to="/login">Về trang đăng nhập</Link>
+          </Button>
         </div>
-        <Button className="w-full" asChild>
-          <Link to="/login">Về trang đăng nhập</Link>
-        </Button>
       </div>
     );
   }
@@ -87,14 +85,10 @@ function RecoveryRequestForm({ onSent }: { onSent: (identifier: string) => void 
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col gap-6">
-        <FieldGroup>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">Quên mật khẩu?</h1>
-            <p className="text-muted-foreground text-sm text-balance">
-              Nhập email hoặc tên đăng nhập để nhận mã OTP đặt lại mật khẩu
-            </p>
-          </div>
+      <form.Form className="lg-form">
+        <div className="lg-body">
+          <AuthTitle>Quên mật khẩu?</AuthTitle>
+          <p className="lg-text">Nhập email hoặc tên đăng nhập để nhận mã OTP.</p>
 
           {requestOtp.isError && errorMessage ? (
             <Alert variant="destructive">
@@ -113,19 +107,23 @@ function RecoveryRequestForm({ onSent }: { onSent: (identifier: string) => void 
               />
             )}
           </form.AppField>
+        </div>
 
+        <div className="lg-footer">
+          <Button type="button" variant="ghost" className="lg-back" asChild>
+            <Link to="/login">
+              <ArrowLeft />
+              Quay lại đăng nhập
+            </Link>
+          </Button>
           <form.Submit
-            className="w-full"
+            className="lg-submit"
             isPending={requestOtp.isPending}
             loadingText="Đang gửi..."
           >
             Gửi mã OTP
           </form.Submit>
-
-          <Button type="button" variant="ghost" className="w-full" asChild>
-            <Link to="/login">Quay lại đăng nhập</Link>
-          </Button>
-        </FieldGroup>
+        </div>
       </form.Form>
     </form.AppForm>
   );
@@ -164,15 +162,12 @@ function RecoveryVerifyForm({
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col gap-6">
-        <FieldGroup>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">Đặt lại mật khẩu</h1>
-            <p className="text-muted-foreground text-sm text-balance">
-              Nhập mã OTP đã gửi đến <span className="text-foreground font-medium">{identifier}</span>{" "}
-              và mật khẩu mới
-            </p>
-          </div>
+      <form.Form className="lg-form">
+        <div className="lg-body">
+          <AuthTitle>Đặt lại mật khẩu</AuthTitle>
+          <p className="lg-text">
+            Nhập mã OTP đã gửi đến <strong>{identifier}</strong> và mật khẩu mới.
+          </p>
 
           {verifyAndReset.isError && errorMessage ? (
             <Alert variant="destructive">
@@ -202,19 +197,21 @@ function RecoveryVerifyForm({
               />
             )}
           </form.AppField>
+        </div>
 
+        <div className="lg-footer">
+          <Button type="button" variant="ghost" className="lg-back" onClick={onBack}>
+            <ArrowLeft />
+            Đổi tài khoản
+          </Button>
           <form.Submit
-            className="w-full"
+            className="lg-submit"
             isPending={verifyAndReset.isPending}
             loadingText="Đang đặt lại..."
           >
             Đặt lại mật khẩu
           </form.Submit>
-
-          <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
-            Dùng email hoặc tên đăng nhập khác
-          </Button>
-        </FieldGroup>
+        </div>
       </form.Form>
     </form.AppForm>
   );

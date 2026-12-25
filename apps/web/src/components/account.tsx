@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Button } from "@yasa/react-ui/components/ui/button";
 import { useAppForm } from "@labgate/web/components/form/hooks/use-app-form";
+import { PageHeader } from "@labgate/web/components/management/shared";
 import { authMutations, getMeOptions } from "@labgate/web/lib/tanstack/options/auth";
 import { userMutations } from "@labgate/web/lib/tanstack/options/identity";
 
@@ -50,58 +51,59 @@ export function Account() {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border p-5">
-      <div className="space-y-1">
-        <h2 className="font-semibold">Tài khoản của tôi</h2>
-        <p className="text-muted-foreground text-sm">
-          {me.data.fullname} · {me.data.email}
-        </p>
-      </div>
+    <>
+      <PageHeader title="Tài khoản" description="Thông tin đăng nhập và mật khẩu của bạn." />
+      <section className="lg-box lg-section max-w-xl space-y-4">
+        <div className="space-y-1">
+          <h2>{me.data.fullname}</h2>
+          <p className="text-muted-foreground text-sm">{me.data.email}</p>
+        </div>
 
-      {!me.data.roles.includes("SUPER_ADMIN") ? (
-        <Button
-          disabled={logout.isPending}
-          onClick={() =>
-            logout.mutate(undefined, {
-              onSettled: () => window.location.replace("/forgot-password")
-            })
-          }
-        >
-          Đăng xuất và đặt lại mật khẩu qua OTP
-        </Button>
-      ) : (
-        <form.AppForm>
-          <form.Form className="flex max-w-sm flex-col gap-4">
-            <form.AppField name="newPassword">
-              {(field) => (
-                <field.Password
-                  label="Mật khẩu mới"
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                />
-              )}
-            </form.AppField>
+        {!me.data.roles.includes("SUPER_ADMIN") ? (
+          <Button
+            disabled={logout.isPending}
+            onClick={() =>
+              logout.mutate(undefined, {
+                onSettled: () => window.location.replace("/forgot-password")
+              })
+            }
+          >
+            Đăng xuất và đặt lại mật khẩu qua OTP
+          </Button>
+        ) : (
+          <form.AppForm>
+            <form.Form className="flex max-w-sm flex-col gap-4">
+              <form.AppField name="newPassword">
+                {(field) => (
+                  <field.Password
+                    label="Mật khẩu mới"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                  />
+                )}
+              </form.AppField>
 
-            <form.AppField name="confirmPassword">
-              {(field) => (
-                <field.Password
-                  label="Nhập lại mật khẩu mới"
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                />
-              )}
-            </form.AppField>
+              <form.AppField name="confirmPassword">
+                {(field) => (
+                  <field.Password
+                    label="Nhập lại mật khẩu mới"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                  />
+                )}
+              </form.AppField>
 
-            <form.Submit
-              isPending={changePassword.isPending}
-              loadingText="Đang đổi mật khẩu..."
-              className="w-fit"
-            >
-              Đổi mật khẩu
-            </form.Submit>
-          </form.Form>
-        </form.AppForm>
-      )}
-    </section>
+              <form.Submit
+                isPending={changePassword.isPending}
+                loadingText="Đang đổi mật khẩu..."
+                className="w-fit"
+              >
+                Đổi mật khẩu
+              </form.Submit>
+            </form.Form>
+          </form.AppForm>
+        )}
+      </section>
+    </>
   );
 }

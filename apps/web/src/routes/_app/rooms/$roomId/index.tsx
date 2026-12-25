@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Badge } from "@yasa/react-ui/components/ui/badge";
 import { Button } from "@yasa/react-ui/components/ui/button";
-import { Card, CardContent } from "@yasa/react-ui/components/ui/card";
 import { Dialog, DialogContent } from "@yasa/react-ui/components/ui/dialog";
 import { ScrollArea } from "@yasa/react-ui/components/ui/scroll-area";
 import { Clock } from "lucide-react";
-import { RoomEditor, RoomStatus, statusLabels } from "@labgate/web/components/room-editor";
+import { StatusBadge } from "@labgate/web/components/management/shared";
+import { RoomEditor, RoomStatus, statusLabels, statusTones } from "@labgate/web/components/room-editor";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { roomOptions } from "@labgate/web/lib/tanstack/options/rooms";
 
@@ -21,9 +20,7 @@ function Overview() {
     {
       label: "Trạng thái",
       value: (
-        <Badge variant={current.status === "ACTIVE" ? "secondary" : "outline"}>
-          {statusLabels[current.status]}
-        </Badge>
+        <StatusBadge tone={statusTones[current.status]} label={statusLabels[current.status]} />
       )
     },
     {
@@ -39,33 +36,33 @@ function Overview() {
     }
   ];
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+    <>
+      <div className="lg-stats">
         {infoItems.map(({ label, value }) => (
-          <Card key={label} className="border-border/70 shadow-sm">
-            <CardContent className="p-5">
-              <p className="text-sm font-medium text-muted-foreground">{label}</p>
-              <div className="mt-2 text-sm font-medium">{value}</div>
-            </CardContent>
-          </Card>
+          <div key={label} className="lg-lit">
+            <div className="lg-box lg-stat">
+              <div>
+                <p>{label}</p>
+                <div className="mt-2">{value}</div>
+              </div>
+            </div>
+          </div>
         ))}
       </div>
       {admin && (
         <>
-          <Card className="border-border/70 shadow-sm">
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="size-4" />
-                Thay đổi trạng thái vận hành của phòng
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <RoomStatus room={current} />
-                <Button variant="outline" onClick={() => setEditing(true)}>
-                  Chỉnh sửa phòng
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <section className="lg-box lg-section flex flex-wrap items-center justify-between gap-4">
+            <p className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="size-4" />
+              Thay đổi trạng thái vận hành của phòng
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <RoomStatus room={current} />
+              <Button variant="outline" className="lg-accent" onClick={() => setEditing(true)}>
+                Chỉnh sửa phòng
+              </Button>
+            </div>
+          </section>
           <Dialog open={editing} onOpenChange={setEditing}>
             <DialogContent
               className="max-h-[calc(100svh-2rem)] overflow-hidden p-0 sm:max-w-2xl"
@@ -78,6 +75,6 @@ function Overview() {
           </Dialog>
         </>
       )}
-    </div>
+    </>
   );
 }

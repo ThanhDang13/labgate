@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Building2 } from "lucide-react";
+import { ArrowLeft, FlaskConical } from "lucide-react";
 import { z } from "zod";
 import { ROOM_ACCESS_FORBIDDEN, roomOptions } from "@labgate/web/lib/tanstack/options/rooms";
 
@@ -27,8 +27,8 @@ export const Route = createFileRoute("/_app/rooms/$roomId")({
 
 function RoomUnavailable({ title }: { title: string }) {
   return (
-    <section className="rounded-xl border bg-card p-6">
-      <h1 className="text-xl font-semibold">{title}</h1>
+    <section className="lg-box lg-section">
+      <h1 className="lg-section-title">{title}</h1>
       <Link
         to="/rooms"
         className="mt-4 inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
@@ -52,7 +52,7 @@ function RoomLayout() {
   const { roomId } = Route.useParams();
   const { data: room } = useSuspenseQuery(roomOptions(user.id, roomId));
   return (
-    <div className="space-y-6">
+    <>
       <Link
         to="/rooms"
         className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -60,20 +60,19 @@ function RoomLayout() {
         <ArrowLeft className="size-4" />
         Danh sách phòng
       </Link>
-      <section className="rounded-xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start gap-4">
-          <span className="bg-muted text-muted-foreground grid size-11 shrink-0 place-items-center rounded-lg">
-            <Building2 className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-muted-foreground">Quản lý phòng thực hành</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{room.name}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {room.building} · Tầng {room.floor}
-            </p>
+      <section className="lg-box lg-section">
+        <div className="flex flex-wrap items-center gap-4">
+          <FlaskConical className="lg-room-icon" aria-hidden="true" />
+          <div className="lg-head min-w-0">
+            <div>
+              <h1>{room.name}</h1>
+              <p>
+                {room.building} · Tầng {room.floor}
+              </p>
+            </div>
           </div>
         </div>
-        <nav aria-label="Phòng" className="mt-6 flex flex-wrap gap-2 border-t pt-4">
+        <nav aria-label="Phòng" className="lg-tabs">
           {tabs
             .filter(({ to }) => admin || to !== "/rooms/$roomId/managers")
             .map(({ to, name }) => (
@@ -82,8 +81,8 @@ function RoomLayout() {
                 to={to}
                 params={{ roomId }}
                 activeOptions={{ exact: true }}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none"
-                activeProps={{ className: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" }}
+                className="lg-tab"
+                activeProps={{ className: "lg-tab-active" }}
               >
                 {name}
               </Link>
@@ -91,6 +90,6 @@ function RoomLayout() {
         </nav>
       </section>
       <Outlet />
-    </div>
+    </>
   );
 }

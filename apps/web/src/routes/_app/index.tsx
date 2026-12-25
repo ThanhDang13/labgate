@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@yasa/react-ui/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -9,8 +8,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@yasa/react-ui/components/ui/select";
-import { DoorOpen, ListChecks, Users } from "lucide-react";
+import { FlaskConical, LogIn, RefreshCw, Users } from "lucide-react";
 import { AccessLogs } from "@labgate/web/components/access-logs";
+import { PageHeader } from "@labgate/web/components/management/shared";
 import { Pagination } from "@labgate/web/components/pagination";
 import {
   roomsOptions,
@@ -81,15 +81,13 @@ function Dashboard() {
   const metrics = [
     {
       label: admin ? "Phòng thực hành" : "Phòng được phân công",
-      description: admin ? "Không gian đang quản lý" : "Khu vực bạn phụ trách",
       value: rooms.data?.meta.totalCount,
-      icon: DoorOpen,
+      icon: FlaskConical,
     },
     ...(admin
       ? [
           {
             label: "Người dùng",
-            description: "Tài khoản trong hệ thống",
             value: users.data?.meta.totalCount,
             icon: Users,
           },
@@ -97,46 +95,27 @@ function Dashboard() {
       : []),
     {
       label: admin ? "Lượt ra vào" : "Lượt ra vào phòng đã chọn",
-      description: "Bản ghi có thể xem",
       value: logs.data?.meta.totalCount,
-      icon: ListChecks,
+      icon: LogIn,
     },
   ];
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">
-            Bảng điều khiển
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-            Tổng quan
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Theo dõi hoạt động và xử lý các thay đổi trong hệ thống.
-          </p>
-        </div>
-        <div className="w-full sm:w-52">
-          <label
-            className="mb-1.5 block text-xs font-medium text-muted-foreground"
-            htmlFor="refresh-interval"
-          >
-            Tự động làm mới
-          </label>
-          <Select value={refreshInterval} onValueChange={setRefreshInterval}>
-            <SelectTrigger id="refresh-interval">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {refreshIntervals.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <PageHeader title="Tổng quan" description="Theo dõi hoạt động ra vào và quản lý phòng thực hành.">
+        <Select value={refreshInterval} onValueChange={setRefreshInterval}>
+          <SelectTrigger aria-label="Tự động làm mới" className="w-60">
+            <RefreshCw />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {refreshIntervals.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </PageHeader>
       {!admin && list.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="w-full sm:w-72">
@@ -160,29 +139,17 @@ function Dashboard() {
           />
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {metrics.map(({ label, description, value, icon: Icon }) => (
-          <Card
-            key={label}
-            className="overflow-hidden border-border/70 shadow-sm"
-          >
-            <CardContent className="flex items-start justify-between gap-4 p-5">
+      <div className="lg-stats">
+        {metrics.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="lg-lit">
+            <div className="lg-box lg-stat">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-muted-foreground">
-                  {label}
-                </p>
-                <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
-                  {value ?? "—"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {description}
-                </p>
+                <p>{label}</p>
+                <strong className="tabular-nums">{value ?? "—"}</strong>
               </div>
-              <span className="bg-muted text-muted-foreground grid size-10 shrink-0 place-items-center rounded-lg">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-            </CardContent>
-          </Card>
+              <Icon aria-hidden="true" />
+            </div>
+          </div>
         ))}
       </div>
       {(rooms.isError || (admin && users.isError)) && (
@@ -192,15 +159,12 @@ function Dashboard() {
         <p>Bạn chưa được phân công quản lý phòng nào.</p>
       )}
       {(admin || selected) && (
-        <>
-          <h2 className="font-semibold">Nhật ký gần đây</h2>
-          <AccessLogs
-            userId={user.id}
-            key={selected}
-            roomId={selected}
-            refetchInterval={refreshMs || false}
-          />
-        </>
+        <AccessLogs
+          userId={user.id}
+          key={selected}
+          roomId={selected}
+          refetchInterval={refreshMs || false}
+        />
       )}
     </>
   );

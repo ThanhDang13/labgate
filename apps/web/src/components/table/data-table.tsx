@@ -52,6 +52,10 @@ interface DataTableProps<TData, TValue> {
   searchableColumns?: DataTableSearchableColumn[];
   filterableColumns?: DataTableFilterableColumn[];
   toolbarActions?: React.ReactNode;
+  onRefresh?: () => void;
+
+  /** Plural noun used by the "showing x / y" footer label */
+  noun?: string;
 
   /** Optional custom empty-state node rendered instead of the default "No results." row */
   emptyState?: React.ReactNode;
@@ -79,6 +83,8 @@ export function DataTable<TData, TValue>({
   searchableColumns = [],
   filterableColumns = [],
   toolbarActions,
+  onRefresh,
+  noun,
   emptyState,
   enableRowSelection = false,
   onRowSelectionChange,
@@ -130,11 +136,12 @@ export function DataTable<TData, TValue>({
         table={table}
         searchableColumns={searchableColumns}
         filterableColumns={filterableColumns}
+        onRefresh={onRefresh}
       >
         {toolbarActions}
       </DataTableToolbar>
 
-      <div className="overflow-hidden rounded-md border">
+      <div className="lg-box lg-section">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -174,15 +181,14 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="text-muted-foreground h-24 text-center"
                 >
-                  No results.
+                  Không có dữ liệu.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
+        <DataTablePagination table={table} rowCount={rowCount} noun={noun} />
       </div>
-
-      <DataTablePagination table={table} rowCount={rowCount} />
     </div>
   );
 }

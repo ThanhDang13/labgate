@@ -61,8 +61,8 @@ export function RoomManagers({ roomId }: { roomId: string }) {
   }));
 
   return (
-    <section className="space-y-4 rounded-xl border p-5">
-      <h2 className="font-semibold">Giảng viên quản lý</h2>
+    <section className="lg-box lg-section space-y-4">
+      <h2>Giảng viên quản lý</h2>
       {managers.data.map(({ id, instructorId, instructor }) => (
         <div key={id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <PersonLabel person={instructor ?? candidates.find((user) => user.id === instructorId)} id={instructorId} />

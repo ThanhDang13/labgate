@@ -35,6 +35,12 @@ export const statusLabels = {
   MAINTENANCE: "Bảo trì"
 } satisfies Record<Room["status"], string>;
 
+export const statusTones = {
+  ACTIVE: "success",
+  INACTIVE: "danger",
+  MAINTENANCE: "warning"
+} as const satisfies Record<Room["status"], string>;
+
 const fields = createRoomContract.getBody().shape;
 const formSchema = z
   .object({
@@ -140,6 +146,7 @@ export function RoomStatus({ room }: { room: Room }) {
             key={status}
             size="sm"
             variant={room.status === status ? "default" : "outline"}
+            aria-pressed={room.status === status}
             disabled={change.isPending || room.status === status}
             onClick={() => setNextStatus(status)}
           >

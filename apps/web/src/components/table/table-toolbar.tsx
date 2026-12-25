@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import type { Table } from "@tanstack/react-table";
-import { X } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
 
 import { Button } from "@yasa/react-ui/components/ui/button";
-import { Input } from "@yasa/react-ui/components/ui/input";
+import { SearchField } from "@labgate/web/components/management/shared";
 import {
   DataTableFilterableColumn,
   DataTableSearchableColumn
@@ -18,57 +18,60 @@ interface DataTableToolbarProps<TData> {
   searchableColumns?: DataTableSearchableColumn[];
   filterableColumns?: DataTableFilterableColumn[];
   children?: React.ReactNode;
+  onRefresh?: () => void;
 }
 
 export function DataTableToolbar<TData>({
   table,
   searchableColumns = [],
   filterableColumns = [],
-  children
+  children,
+  onRefresh
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-1 flex-wrap items-center gap-2">
-        {searchableColumns.map((col) => (
-          <Input
-            key={col.id}
-            placeholder={`Filter ${col.title.toLowerCase()}...`}
-            value={(table.getColumn(col.id)?.getFilterValue() as string) ?? ""}
-            onChange={(event) => table.getColumn(col.id)?.setFilterValue(event.target.value)}
-            className="h-8 w-[150px] lg:w-[250px]"
-          />
-        ))}
+    <div className="lg-box lg-filter">
+      {searchableColumns.map((col) => (
+        <SearchField
+          key={col.id}
+          aria-label={col.title}
+          placeholder={`Tìm theo ${col.title.toLowerCase()}…`}
+          value={(table.getColumn(col.id)?.getFilterValue() as string) ?? ""}
+          onChange={(event) => table.getColumn(col.id)?.setFilterValue(event.target.value)}
+        />
+      ))}
 
-        {filterableColumns.map((col) => {
-          const column = table.getColumn(col.id);
-          return (
-            column && (
-              <DataTableFacetedFilter
-                key={col.id}
-                column={column}
-                title={col.title}
-                options={col.options}
-              />
-            )
-          );
-        })}
+      {filterableColumns.map((col) => {
+        const column = table.getColumn(col.id);
+        return (
+          column && (
+            <DataTableFacetedFilter
+              key={col.id}
+              column={column}
+              title={col.title}
+              options={col.options}
+            />
+          )
+        );
+      })}
 
-        {isFiltered && (
-          <Button
-            variant="ghost"
-            onClick={() => table.resetColumnFilters()}
-            className="h-8 px-2 lg:px-3"
-          >
-            Reset
-            <X className="ml-2 h-4 w-4" />
+      {isFiltered && (
+        <Button variant="ghost" onClick={() => table.resetColumnFilters()}>
+          Xóa lọc
+          <X />
+        </Button>
+      )}
+
+      {children}
+
+      <div className="ml-auto flex items-center gap-3">
+        {onRefresh && (
+          <Button variant="outline" onClick={onRefresh}>
+            <RefreshCw />
+            Làm mới
           </Button>
         )}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {children}
         <DataTableViewOptions table={table} />
       </div>
     </div>

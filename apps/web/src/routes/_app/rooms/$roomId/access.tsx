@@ -13,15 +13,5 @@ function AccessPage() {
   const { user } = Route.useRouteContext();
   const { roomId } = Route.useParams();
   const { data: room } = useSuspenseQuery(roomOptions(user.id, roomId));
-  return (
-    <section className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight">Quyền vào phòng</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Cấp, theo dõi và thu hồi quyền truy cập của người dùng vào {room.name}.
-        </p>
-      </div>
-      <RoomAccess key={roomId} roomId={roomId} roomName={room.name} />
-    </section>
-  );
+  return <RoomAccess key={roomId} roomId={roomId} roomName={room.name} />;
 }

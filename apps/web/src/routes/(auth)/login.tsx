@@ -2,10 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { useAppForm } from "@labgate/web/components/form/hooks/use-app-form";
-import { AuthLayout } from "@labgate/web/components/auth-layout";
+import { AuthLayout, AuthTitle } from "@labgate/web/components/auth-layout";
 import { Alert, AlertTitle } from "@yasa/react-ui/components/ui/alert";
 import { Button } from "@yasa/react-ui/components/ui/button";
-import { FieldGroup } from "@yasa/react-ui/components/ui/field";
 import { AlertCircle } from "lucide-react";
 import { authMutations } from "@labgate/web/lib/tanstack/options/auth";
 
@@ -49,14 +48,9 @@ function LoginForm() {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col gap-6">
-        <FieldGroup>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">Đăng nhập vào tài khoản</h1>
-            <p className="text-muted-foreground text-sm text-balance">
-              Nhập email của bạn để đăng nhập vào hệ thống
-            </p>
-          </div>
+      <form.Form className="lg-form">
+        <div className="lg-body">
+          <AuthTitle>Đăng nhập</AuthTitle>
 
           {loginMutation.isError && errorMessage ? (
             <Alert variant="destructive">
@@ -86,19 +80,17 @@ function LoginForm() {
             )}
           </form.AppField>
 
-          <Button
-            type="button"
-            variant="link"
-            className="text-muted-foreground hover:text-foreground h-auto self-end p-0 text-sm"
-            asChild
-          >
+          <Button type="button" variant="link" className="lg-link" asChild>
             <Link to="/forgot-password">Quên mật khẩu?</Link>
           </Button>
+        </div>
 
-          <form.Submit className="w-full" loadingText="Đang đăng nhập...">
+        <div className="lg-footer">
+          <span className="lg-hatch" />
+          <form.Submit className="lg-submit" loadingText="Đang đăng nhập...">
             Đăng nhập
           </form.Submit>
-        </FieldGroup>
+        </div>
       </form.Form>
     </form.AppForm>
   );

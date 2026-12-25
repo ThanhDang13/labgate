@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { MapPin, MoreHorizontal, Nfc, Pencil, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Nfc, Pencil, Plus, Trash2 } from "lucide-react";
 import { z } from "zod";
 import type { InferResponse } from "@yasa/dsl-http";
 import type { listReadersContract } from "@labgate/contracts-http/access-control";
@@ -41,7 +41,7 @@ import { useAppForm } from "@labgate/web/components/form/hooks/use-app-form";
 import { DataTable } from "@labgate/web/components/table/data-table";
 import { useDataTableState } from "@labgate/web/components/table/hooks/use-data-table-state";
 import {
-  IconChip,
+  SearchField,
   UuidChip,
   StatusBadge,
   TableEmptyState,
@@ -68,13 +68,10 @@ const statusLabels: Record<string, string> = {
   [READER_STATUS.REVOKED]: "Đã thu hồi"
 };
 
-const statusFilters = [
-  { label: "Tất cả trạng thái", value: "" },
-  { label: "Đang hoạt động", value: READER_STATUS.ACTIVE },
-  { label: "Đã thu hồi", value: READER_STATUS.REVOKED }
-] as const;
-
-const statusFilterOptions = statusFilters.filter(({ value }) => value !== "");
+const statusFilterOptions = Object.values(READER_STATUS).map((value) => ({
+  value,
+  label: statusLabels[value]!
+}));
 
 const createReaderFormSchema = z.object({
   publicKey: z
@@ -93,10 +90,22 @@ const updateReaderFormSchema = z.object({
 export function Readers() {
   const table = useDataTableState();
   const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
   const readers = useQuery(readersOptions());
   const rooms = useQuery(equipmentRoomOptions());
 
-  const filtered = (readers.data ?? []).filter((reader) => !status || reader.status === status);
+  const roomOf = (reader: Reader) =>
+    reader.room ?? rooms.data?.data.find((item) => item.id === reader.roomId);
+  const keyword = search.trim().toLocaleLowerCase("vi");
+  const filtered = (readers.data ?? []).filter(
+    (reader) =>
+      (!status || reader.status === status) &&
+      (!keyword ||
+        [reader.description, reader.publicKey, roomOf(reader)?.name, roomOf(reader)?.building].some(
+          (value) => value?.toLocaleLowerCase("vi").includes(keyword)
+        ))
+  );
+  const resetPage = () => table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
   const start = table.pagination.pageIndex * table.pagination.pageSize;
   const paged = filtered.slice(start, start + table.pagination.pageSize);
   const pageCount = Math.ceil(filtered.length / table.pagination.pageSize);
@@ -109,33 +118,27 @@ export function Readers() {
         const reader = row.original;
         const label = reader.description?.trim() || `Đầu đọc ${shortReference(reader.id)}`;
         return (
-          <div className="flex items-center gap-3">
-            <IconChip icon={Nfc} />
-            <div className="min-w-0">
-              <p className="truncate font-medium" title={label}>{label}</p>
-              <UuidChip value={reader.publicKey} label="Khóa công khai" />
-            </div>
+          <div className="min-w-0">
+            <p className="truncate font-bold" title={label}>{label}</p>
+            <UuidChip value={reader.publicKey} label="Khóa công khai" />
           </div>
         );
       }
     },
     {
       accessorKey: "roomId",
-      header: "Phòng",
+      header: "Phòng thực hành",
       cell: ({ row }) => {
-        const room = row.original.room ?? rooms.data?.data.find((item) => item.id === row.original.roomId);
+        const room = roomOf(row.original);
         if (!room) {
           return <UuidChip value={row.original.roomId} label={`Phòng ${shortReference(row.original.roomId)}`} />;
         }
         return (
-          <div className="flex items-center gap-3">
-            <IconChip icon={MapPin} />
-            <div className="min-w-0">
-              <p className="truncate font-medium">{room.name}</p>
-              <p className="text-muted-foreground truncate text-xs">
-                {room.building} · Tầng {room.floor}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="truncate font-medium">{room.name}</p>
+            <p className="text-muted-foreground truncate text-xs">
+              {room.building} · Tầng {room.floor}
+            </p>
           </div>
         );
       }
@@ -160,14 +163,18 @@ export function Readers() {
       accessorKey: "createdAt",
       header: "Đăng ký lúc",
       cell: ({ row }) => (
-        <span className="text-muted-foreground tabular-nums">
+        <span className="tabular-nums">
           {format(new Date(row.original.createdAt), "dd/MM/yyyy HH:mm")}
         </span>
       )
     },
     {
       id: "actions",
-      cell: ({ row }) => <ReaderActions reader={row.original} />
+      cell: ({ row }) => (
+        <div className="text-right">
+          <ReaderActions reader={row.original} />
+        </div>
+      )
     }
   ];
 
@@ -181,7 +188,7 @@ export function Readers() {
     );
   }
 
-  const isFiltered = status !== "";
+  const isFiltered = status !== "" || keyword !== "";
   const emptyState =
     !readers.isPending && filtered.length === 0 ? (
       <TableEmptyState
@@ -189,7 +196,7 @@ export function Readers() {
         title={isFiltered ? "Không có đầu đọc nào khớp bộ lọc" : "Chưa có đầu đọc nào"}
         description={
           isFiltered
-            ? "Thử chọn trạng thái khác hoặc chọn lại “Tất cả trạng thái”."
+            ? "Thử đổi từ khóa hoặc chọn lại trạng thái “Tất cả”."
             : "Thêm đầu đọc NFC đầu tiên để quản lý cửa phòng lab."
         }
       />
@@ -204,27 +211,35 @@ export function Readers() {
       pageCount={pageCount}
       rowCount={filtered.length}
       emptyState={emptyState}
+      noun="đầu đọc"
+      onRefresh={() => readers.refetch()}
       toolbarActions={
         <>
+          <SearchField
+            aria-label="Tìm đầu đọc"
+            placeholder="Tìm theo mô tả, khóa hoặc phòng thực hành…"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              resetPage();
+            }}
+          />
           <ToolbarFilterSelect
-            icon={Nfc}
-            ariaLabel="Trạng thái đầu đọc"
-            placeholder="Tất cả trạng thái"
+            label="Trạng thái"
             value={status}
             options={statusFilterOptions}
             onValueChange={(next) => {
               setStatus(next);
-              table.onPaginationChange({ ...table.pagination, pageIndex: 0 });
+              resetPage();
             }}
           />
-          <CreateReaderDialog />
         </>
       }
     />
   );
 }
 
-function CreateReaderDialog() {
+export function CreateReaderDialog() {
   const [open, setOpen] = useState(false);
   const rooms = useQuery(equipmentRoomOptions());
   const create = useMutation(createReaderOptions());
@@ -258,7 +273,7 @@ function CreateReaderDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button variant="outline" className="lg-accent">
           <Plus className="size-4" />
           Thêm đầu đọc
         </Button>
@@ -440,7 +455,7 @@ function ReaderActions({ reader }: { reader: Reader }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8">
+        <Button variant="outline" size="icon" className="size-8">
           <span className="sr-only">Mở menu</span>
           <MoreHorizontal className="size-4" />
         </Button>
