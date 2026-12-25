@@ -70,8 +70,8 @@ export const InternalGrantAccessPolicy = policy("access.internal_grant")
             hasRole(ROLES.INSTRUCTOR),
             rule("internal_grant.instructor_manages_room")
               .subject<{ id: string }>()
-              .resource<{ roomManagerId: string | null }>()
-              .check(({ subject, resource }) => resource.roomManagerId === subject.id)
+              .resource<{ roomManagerIds: string[] }>()
+              .check(({ subject, resource }) => resource.roomManagerIds.includes(subject.id))
           ),
           hasRole(ROLES.SUPER_ADMIN),
           rule("internal_grant.explicit_access")

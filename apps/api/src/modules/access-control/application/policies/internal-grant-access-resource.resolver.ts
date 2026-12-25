@@ -20,7 +20,7 @@ export const InternalGrantAccessResource = resolver("internal_grant_access")
     hasExplicitAccess: boolean;
     requiresExplicitAccess: boolean;
     requestTimestamp: string;
-    roomManagerId: string | null;
+    roomManagerIds: string[];
   }>()
   .payload<InternalGrantAccessCommandPayload>();
 
@@ -63,10 +63,7 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
     let hasExplicitAccess = false;
     if (room.requiresExplicitAccess) {
       const explicitAccess = await this.db.query.roomAccess.findFirst({
-        where: and(
-          eq(schemas.roomAccess.userId, userId),
-          eq(schemas.roomAccess.roomId, roomId)
-        )
+        where: and(eq(schemas.roomAccess.userId, userId), eq(schemas.roomAccess.roomId, roomId))
       });
 
       hasExplicitAccess =
@@ -74,9 +71,10 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
         (!explicitAccess.expiresAt || new Date(explicitAccess.expiresAt) > new Date());
     }
 
-    // Check if there's a room manager for this room
-    const managerRecord = await this.db.query.roomManagers.findFirst({
-      where: eq(schemas.roomManagers.roomId, roomId)
+    // Load all managers of this room
+    const managerRecords = await this.db.query.roomManagers.findMany({
+      where: eq(schemas.roomManagers.roomId, roomId),
+      columns: { instructorId: true }
     });
 
     return {
@@ -89,7 +87,7 @@ export class InternalGrantAccessResourceResolver extends InternalGrantAccessReso
       hasExplicitAccess,
       requiresExplicitAccess: room.requiresExplicitAccess,
       requestTimestamp: new Date().toISOString(),
-      roomManagerId: managerRecord?.instructorId ?? null
+      roomManagerIds: managerRecords.map((record) => record.instructorId)
     };
   };
 }
